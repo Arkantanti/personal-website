@@ -250,6 +250,13 @@ owner sign-off: "okay phase over")
 - CONTACT IS REAL (2026-08-07): owner hand-edited in their real email +
   github (dropped scholar); placeholder marker removed; Home tile label
   updated to "email · github →". First fully-real page.
+- LINKEDIN ADDED (2026-12-01): third channel on /contact/ (order email ·
+  github · linkedin), full URL shown as-is (owner hasn't claimed a custom
+  /in/ slug yet — swap value+href if they do). Not added to nav, footer or
+  bio (contact links live in one place). Home contact tile meta →
+  "say hello →" (owner choice): "email · github · linkedin →" wrapped to
+  2 lines in the 232px desktop tile; the generic label survives future
+  channels.
 
 - BODY FONT REPLACED (2026-08-07): Fraunces → **Source Serif 4** (owner
   still saw annoying f/j in body text; Fraunces purged entirely, incl.

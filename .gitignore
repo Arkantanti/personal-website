@@ -35,3 +35,7 @@ Desktop.ini
 # Also tracked now so their links don't 404 on the deployed site.
 # NOTE: these become publicly downloadable once you push + deploy.
 #   (previously ignored: public/*.pdf)
+
+# ─── Claude Code instruction files (kept local, not in the repo) ─
+CLAUDE.md
+CLAUDE.local.md
