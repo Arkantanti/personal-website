@@ -1,7 +1,7 @@
 ---
 title: EAGx Berlin experience
 date: 12-08-2026
-description: Retrospect on my first ever EAG(x) conference in Berlin in mid November.
+description: Retrospective on my first-ever EAG(x) conference in Berlin in mid-November.
 ---
 
 In late October, I called my AI Safety guru friend to ask for advice about getting an internship in the field during the summer. The conversation drifted a bit, and one indirectly useful piece of advice I received was to meet people at conferences. I asked what conferences they had in mind, to which they said mostly EAGs ([Effective Altruism](https://www.effectivealtruism.org/articles/introduction-to-effective-altruism) Global conferences).
