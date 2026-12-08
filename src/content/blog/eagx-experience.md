@@ -8,7 +8,7 @@ In late October, I called my AI Safety guru friend to ask for advice about getti
 
 And so I did my research and found out about the EAGx Berlin conference happening over a weekend in 3 weeks. The thought of leaving Cambridge for 3 days during term time to travel to Germany was a little bit surreal and crazy... so I quickly decided I was going.
 
-# Conference approaches
+## Conference approaches
 
 I applied for entry. Applied for travel funding. And, having received both, booked my tickets. I then set out to go around and ask EA people for pointers on how to best utilize my participation in the event. What I heard can be summarized briefly:
 
@@ -23,7 +23,7 @@ And so this is exactly what I did. My goal (this is exactly what others saw):
 
 I had this flawed expectation before going: I've spent quite a lot of time around EA and rationalist people in the last couple of months, and I have been exposed even more to AI Safety, so probably there aren't that many new ideas I can hear in Berlin, right? No. An arrogant misconception, as it turns out.
 
-# 3 days is not that much
+## 3 days is not that much
 
 The conferences run from Friday afternoon to Sunday afternoon. I arrived on Thursday so as not to miss anything. I spent 2.5 hours visiting the must-sees of Berlin (Brandenburg Gate...). I was still in the middle of university term, so each evening would be (1) do my homework until 1 a.m., (2) squeeze myself into my hostel bed, (3) struggle to fall asleep due to loud snoring, (4) wake up at 8 and rejoin the conference.
 
@@ -33,7 +33,7 @@ Contrasted with their statistics, my mere 14 1-on-1s weren't that many. Some I s
 
 Finally, coming back to my earlier doubt about whether I would find new ideas, I spent 3 days fully committed to AI Safety goals, people, and talks. I had some exposure to other [cause areas](https://80000hours.org/problem-profiles/) through random lunch-queue talks and the "Future of World Happiness" talk I attended, but other than that, the tight window of 3 days didn't allow me to explore more. And given that my imagined upper bound on the value the conference could bring me was wrong, how much more wrong would it have been if I had exposed myself to other domains I know so little of?
 
-# 1-on-1s are the thing
+## 1-on-1s are the thing
 
 It turns out, to no one's surprise, that EAGs are filled with interesting people. No matter what your definition of interesting is, the statement will still be true. Each of the 14 1-on-1s I had was somehow completely different from the previous ones, even though I came to each with roughly the same goals and questions.
 
@@ -54,7 +54,7 @@ Some more or less obvious reasons why 1-on-1s are so good:
 
 Though I am not getting into the contents of the conversations, I do certainly want to talk about the meta-level stuff.
 
-# Meta-level stuff
+## Meta-level stuff
 
 Apart from everything aforementioned, I also met a really close friend in Berlin from Poland whom I hadn't seen in some time, and both my flights were quite late at night with tiring transits. Suffice it to say that I came back completely drained. Physically, yes. But mostly intellectually.
 
