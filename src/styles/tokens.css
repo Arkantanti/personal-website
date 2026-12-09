@@ -13,6 +13,22 @@
   --display-weight: 400;      /* Young Serif ships one weight */
   --font-serif: 'Source Serif 4', 'Georgia', serif;
   --font-mono: 'IBM Plex Mono', 'Menlo', monospace;
+  /* Sketch layer (owner, 2026-12-09): hand-drawn notes + arrows dropped in
+     a few places to bring life. Handwriting is the 4th face, used ONLY for
+     sketch annotations. */
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+  --hand-weight: 500;
+  --sketch-stroke: 2.25;   /* arrow/line stroke width (SVG units) */
+  --sketch-stroke-thin: 1.5px; /* margin-note arrows */
+  --sketch-arrow-opacity: 0.85; /* margin-note arrows, slightly see-through */
+  /* Home tiles as pinned paper scraps. */
+  --scrap-tilt: 2deg;            /* base tilt; each scrap multiplies it */
+  --scrap-outline-opacity: 0.7;  /* hand-drawn scrap outline strength */
+  --tape-strength: 28%;          /* tape = sketch color mixed to transparent */
+  --pin-fill-strength: 45%;      /* pushpin head = sketch mixed into surface */
+  /* Halo around text that arrows pass behind (letters 'cut' the stroke). */
+  --sketch-knockout: 0 0 2px var(--color-bg), 0 0 3px var(--color-bg), 0 0 4px var(--color-bg);
+  --sketch-tilt: -4deg;    /* handwritten notes sit slightly askew */
 
   /* Modular type scale, ratio 1.25 (major third), fluid base.
      --step-0 is body text: 17px → 18px across viewports. */
@@ -50,6 +66,10 @@
   --radius-lg: 20px;
   --radius-full: 999px;
 
+  /* Home portrait (photo at the top of Home, next to the hello). */
+  --portrait-size: 8rem;
+  --portrait-radius: var(--radius-md);
+
   --dur-fast: 150ms;
   --dur-base: 200ms;
   --dur-slow: 250ms;
@@ -74,6 +94,7 @@
   --color-accent: #d9a441;       /* old gold — interactive/emphasis on dark */
   --color-accent-hover: #c08e2f; /* dimmed gold for hovered accent fills */
   --color-accent-ink: #1c130b;   /* text ON accent fills */
+  --color-sketch: #e6c29a;       /* warm chalk for sketches (11:1 on bg) */
 
   --grain-opacity: 0.05;         /* paper grain strength (0 = off) */
 
@@ -97,6 +118,7 @@
   --color-accent: #7d5d0e;
   --color-accent-hover: #6b4f0b;
   --color-accent-ink: #fbf6ec;
+  --color-sketch: #8b4a24;       /* sepia ink for sketches (5.9:1 on bg) */
 
   --grain-opacity: 0.04;
 

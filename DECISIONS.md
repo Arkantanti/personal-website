@@ -323,3 +323,89 @@ owner sign-off: "okay phase over")
    archive; adjusted from original order since About/Contact are folded into
    Home. One page per turn, stop for review after each.)
 ## Phase 4 — Polish (a11y, SEO/meta, RSS, 404) — NOT STARTED
+
+## Post-build revision — "personality pass" (2026-12-09)
+- Owner compared the site with leung.dev, beckpeterson.me and
+  samuelratnam.xyz. Diagnosis: the site shows it was designed well, but not
+  WHO made it. The first screen was a menu, there were no images, hobbies
+  were categories instead of specifics, and tiles showed counts instead of
+  content.
+- **Step 1 (DONE): Home reorder.** Order is now hello → intro → tiles.
+  Hello = portrait photo (src/assets/portrait.jpeg, optimized by
+  astro:assets to ~10–28kB WebP) + mono "jakub pieczonka" label + display
+  h1 "Hi, I'm Jakub.". The "Who do I do?" heading was removed because the
+  hello replaces it. New tokens: --portrait-size (8rem), --portrait-radius
+  (= radius-md).
+- **Step 2 (NEXT, owner-initiated): style loosening.** Owner says the site
+  is "too static… everything is perfect and round… limited to a specific
+  shade of colors". Wants middle ground, not a full pivot. This deliberately
+  reopens parts of the Phase 1/2 art direction (motion near-still, one
+  accent, soft geometry), so discuss before changing tokens.
+- **Sketch layer (owner idea, 2026-12-09):** hand-drawn notes and arrows
+  in a warm style, placed in a few spots to add life. First use: the Home
+  hello is now a photo, a hand-drawn arrow pointing at it, the handwritten
+  line "This is Kuba (me)" and the mono h1 "jakub pieczonka". On mobile the
+  layout stacks and the arrow rotates to point up. New tokens:
+  --font-hand (Caveat), --hand-weight, --sketch-stroke, --sketch-tilt,
+  --color-sketch (dark #e6c29a warm chalk, 11:1; light #8b4a24 sepia,
+  5.9:1). The sketch color is deliberately NOT the gold accent, so
+  handwriting never looks like a link. Global utilities: .hand (text) and
+  .sketch (SVG strokes).
+- **Typeface count is now 4** (handwriting face, used only for sketch
+  annotations). This amends the max-3 constraint per the owner's style
+  loosening direction. Provisional.
+- Home intro paragraphs now span the full column width (aligned with the
+  tiles). The owner found the 68ch measure looked odd on Home. Blog keeps
+  the measure.
+- Hello: the mono name next to the photo was removed (owner). The page h1
+  "Jakub Pieczonka" is now visually hidden (new global .visually-hidden
+  utility), so it still exists for search engines and screen readers.
+- **Margin notes (owner idea):** each about-section link with a data-note
+  attribute gets a thin hand-drawn arrow. The arrow runs from the end of the
+  link through the gap between text lines, out past the column edge, to a
+  handwritten note in the right page margin saying where the link goes
+  (my projects · /now · the blog · goodreads · letterboxd). A script in
+  index.astro draws them and redraws on resize and font load. When two
+  links share a line, one routes above and one below. If the notes would
+  overflow the viewport they are not drawn: they show at ≥1280px, and
+  narrower screens get plain links. New token: --sketch-stroke-thin.
+- **Margin notes v2 (owner: "all over the place, different directions"):**
+  arrows now go to BOTH margins. Each link sets data-note-side (left|right)
+  and data-note-from (top|bottom). The arrow leaves the link vertically,
+  bows outward and lands roughly horizontally on its note. Crossings are
+  handled by the "behind the text" technique: the arrows' SVG layer sits
+  under the paragraphs, and the text has a bg-colored halo
+  (--sketch-knockout), so letters cut the stroke. The arrows are also
+  slightly see-through (--sketch-arrow-opacity 0.85). Note centers snap
+  to gaps between lines so no arrow runs along a line like a
+  strike-through. Each note is tilted by a stable pseudo-random amount.
+  Current routing: my projects ↖ left · /now ↗ right · the blog ↘ right
+  · goodreads ↙ left · letterboxd ↘ right.
+- **Margin notes v3 (owner: not all to the margins, especially far links;
+  use the space above/below):** the attribute is now data-note-at =
+  left|right|above|below, with data-note-dx (rem) to nudge band notes
+  sideways. Above-notes sit in the band between the hello and the intro
+  (hello margin-bottom raised xl → 2xl). Below-notes sit in the band
+  between the intro and the tiles (about margin-bottom raised 2xl → 3xl,
+  i.e. the tiles moved down). Current routing: my projects ↖ above ·
+  /now ↗ right margin · the blog ↘ right margin · goodreads ↓ below ·
+  letterboxd ↓ below.
+- **Tiles → "pinned scraps" (owner picked option B of 3, 2026-12-09):**
+  the bento grid became paper scraps. Each scrap has a seeded, hand-drawn
+  wobbly outline: an SVG built at build time by roughRect() in index.astro,
+  with a fainter second pen pass and a non-scaling stroke. Rounded corners,
+  the 1px border and box-shadow are gone, and drop-shadow follows the
+  wobbly shape. Each scrap has its own tilt (--k × --scrap-tilt) and
+  nudge on a 12-col desktop grid: staggered, with slight overlaps.
+  Narrower screens get a 2-col layout, and phones get 1 col with half
+  tilt. Hover/focus straightens and lifts the scrap and turns its note
+  gold. Three drawn extras: tape on /now, a paperclip on resume, a
+  pushpin on projects (owner asked for one pin; top-down disc + cap,
+  sketch-tinted fill via --pin-fill-strength). The mono
+  "N featured →" metas became handwritten LIVE notes:
+  - projects: "right now: {first ongoing featured project}"
+  - /now: the first /now bullet that has no link
+  - blog: "{N} posts" (owner changed from latest title)
+  - resume: no note (owner removed it)
+  - contact: "say hello"
+  New tokens: --scrap-tilt, --scrap-outline-opacity, --tape-strength.

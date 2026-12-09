@@ -97,6 +97,34 @@ a:focus-visible {
   color: var(--color-muted);
 }
 
+/* Present for screen readers / search, invisible on screen. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sketch layer: handwritten annotations + hand-drawn SVG strokes. */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: var(--hand-weight);
+  color: var(--color-sketch);
+  line-height: var(--leading-tight);
+}
+.sketch {
+  fill: none;
+  stroke: var(--color-sketch);
+  stroke-width: var(--sketch-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Rendered Markdown gets the site's own typography (Phase 0 requirement:
    posts are styled, never browser-default). Used by blog posts, project
    case studies and /now entries. */

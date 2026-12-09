@@ -1,10 +1,11 @@
 ---
-// HOME — the bento of doors (signature move ①). No nav bar: the tiles ARE
-// the navigation. Name + small bio/contact above the board (owner request).
-// Bio text is a PLACEHOLDER — replaced before launch. The blog tile
-// preview is LIVE (latest post); other previews go live as pages get built.
+// HOME — reads top to bottom as: hello (photo + greeting) → intro → the
+// bento of doors (signature move ①). No nav bar: the tiles ARE the
+// navigation. Order set by owner 2026-12-09 ("say hello first").
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import portrait from '../assets/portrait.jpeg';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -18,46 +19,103 @@ const nowEntries = (await getCollection('now')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
 const currentNow = nowEntries[0];
-const nowDate = currentNow?.data.date
-  .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-  .toLowerCase();
+
+// Handwritten tile notes = live content, not counts.
+const ongoing = projects.find((p) => p.data.status === 'ongoing') ?? projects[0];
+const plain = (md: string) =>
+  md.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[_*`]/g, '').trim();
+const nowBullets = (currentNow?.body ?? '')
+  .split('\n')
+  .filter((l) => /^\s*-\s+/.test(l))
+  .map((l) => l.replace(/^\s*-\s+/, ''));
+// Prefer a bullet without a link (linked ones usually repeat a project).
+const nowLine = nowBullets.find((b) => !b.includes('](')) ?? nowBullets[0];
+
+// Hand-drawn scrap outline: a wobbly quadrilateral in a 0–100 box
+// (stretched to the tile; stroke stays crisp via non-scaling-stroke).
+// Seeded, so every build draws the same shapes.
+function roughRect(seed: number) {
+  const r = (k: number) => {
+    const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x) - 0.5; // −0.5…0.5
+  };
+  const j = 1.6; // corner jitter (box units)
+  const c = [
+    [r(1) * j, r(2) * j],
+    [100 + r(3) * j, r(4) * j],
+    [100 + r(5) * j, 100 + r(6) * j],
+    [r(7) * j, 100 + r(8) * j],
+  ];
+  // Two bumps per edge. The box is stretched far more horizontally than
+  // vertically, so horizontal edges need more (y) jitter to wobble visibly.
+  const f = (n: number) => n.toFixed(2);
+  let d = `M ${f(c[0][0])} ${f(c[0][1])}`;
+  for (let i = 0; i < 4; i++) {
+    const a = c[i];
+    const b = c[(i + 1) % 4];
+    const horiz = i % 2 === 0;
+    const jx = horiz ? 1.2 : 1.6;
+    const jy = horiz ? 5 : 1.2;
+    const at = (t: number, k: number) => [
+      a[0] + (b[0] - a[0]) * t + r(k) * jx,
+      a[1] + (b[1] - a[1]) * t + r(k + 1) * jy,
+    ];
+    const m1 = at(0.3, 10 + i * 4);
+    const m2 = at(0.7, 12 + i * 4);
+    const e = at(0.5, 30 + i * 2);
+    d += ` Q ${f(m1[0])} ${f(m1[1])}, ${f(e[0])} ${f(e[1])}`;
+    d += ` Q ${f(m2[0])} ${f(m2[1])}, ${f(b[0])} ${f(b[1])}`;
+  }
+  // Overshoot past the start, like a pen that didn't quite stop.
+  d += ` L ${f(c[0][0] + 6 + r(20) * 3)} ${f(c[0][1] + r(21) * 2)}`;
+  return d;
+}
+
+// The scraps: placement (desktop 12-col grid), tilt multiplier, nudge,
+// one drawn extra each on at most two of them.
+const tiles = [
+  { href: '/projects/', name: 'projects', note: ongoing ? `right now: ${ongoing.data.title}` : 'things I made', cls: 't-projects', extra: 'pin' },
+  { href: '/now/', name: '/now', note: nowLine ? plain(nowLine) : 'coming soon', cls: 't-now', extra: 'tape' },
+  { href: '/blog/', name: 'blog', note: `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`, cls: 't-blog' },
+  { href: '/resume.pdf', name: 'resume', note: '', cls: 't-resume', extra: 'clip' },
+  { href: '/contact/', name: 'contact', note: 'say hello', cls: 't-contact' },
+].map((t, i) => ({ ...t, path: roughRect(i + 3), pass2: roughRect(i + 41) }));
 ---
 
 <Base title="Jakub Pieczonka" showNav={false}>
-  <section class="hero">
-    <h1 class="hero-name">Jakub Pieczonka</h1>
+  <h1 class="visually-hidden">Jakub Pieczonka</h1>
+  <section class="hello">
+    <Image
+      class="portrait"
+      src={portrait}
+      alt="Portrait of Jakub Pieczonka"
+      width={320}
+      height={320}
+      densities={[1, 2]}
+      loading="eager"
+    />
+    <div class="hello-note">
+      <svg class="hello-arrow" viewBox="0 0 100 50" aria-hidden="true">
+        <path class="sketch" d="M96 14 C80 3, 60 5, 46 17 S20 37, 7 30" />
+        <path class="sketch" d="M15 39 L7 30 L18 28" />
+      </svg>
+      <p class="hello-hand hand">This is Kuba <span class="hello-me">(me)</span></p>
+    </div>
   </section>
 
-  <nav class="tiles" aria-label="Site">
-    <a class="tile tile-wide" href="/projects/">
-      <span class="tile-name">projects</span>
-      <span class="tile-meta mono-label">{projects.length} featured →</span>
-    </a>
-    <a class="tile" href="/now/">
-      <span class="tile-name">/now</span>
-      <span class="tile-meta mono-label">{currentNow ? `${nowDate} →` : 'coming soon →'}</span>
-    </a>
-    <a class="tile" href="/blog/">
-      <span class="tile-name">blog</span>
-      <span class="tile-meta mono-label">
-        {posts.length} {posts.length === 1 ? 'post' : 'posts'} →
-      </span>
-    </a>
-    <a class="tile" href="/resume.pdf">
-      <span class="tile-name">resume</span>
-      <span class="tile-meta mono-label">pdf, one page →</span>
-    </a>
-    <a class="tile" href="/contact/">
-      <span class="tile-name">contact</span>
-      <span class="tile-meta mono-label">say hello →</span>
-    </a>
-  </nav>
-
-  <section class="about">
-    <h2 class="about-title">Who do I do?</h2>
+  <!-- Margin notes: every link with data-note gets a hand-drawn arrow
+       swooping out to a handwritten note saying where it goes.
+       data-note-at = left|right (page margins, for links near that edge)
+       or above|below (the free bands above the intro / above the tiles,
+       for links far from a margin). data-note-from = top|bottom picks
+       which way a margin arrow leaves the link. data-note-dx (rem) nudges
+       an above/below note sideways. Arrows run BEHIND the
+       text (letters knock them out). Drawn by the script below; hidden when
+       the margins are too narrow. -->
+  <section class="about" aria-label="About" data-margin-notes>
     <p class="about-bio">
-      I dabble in maths and CS, currently doing a bachelor's in the latter. Presently <a href="/projects">untangling the knots</a> of AI Safety research.
-      I like learning things and I like trying things. This site is a shadow of what <a href="/now">I'm doing</a> and <a href="/blog">what I'm thinking</a>.
+      I dabble in maths and CS, currently doing a bachelor's in the latter. Presently <a href="/projects" data-note="my projects" data-note-at="above" data-note-dx="-7">untangling the knots</a> of AI Safety research.
+      I like learning things and I like trying things. This site is a shadow of what <a href="/now" data-note="/now" data-note-at="right" data-note-from="top">I'm doing</a> and <a href="/blog" data-note="the blog" data-note-at="right" data-note-from="bottom">what I'm thinking</a>.
     </p>
     <p class="about-bio">
       I used to compete in olympiad mathematics, and occasionally I still share what I know at preparation camps with prodigies who are still
@@ -65,30 +123,308 @@ const nowDate = currentNow?.data.date
       Currently, I'm a first year undergraduate at University of Cambridge.
     </p>
     <p class="about-bio">
-      When I'm taking a break from science I'm probably <a href="https://www.goodreads.com/user/show/155463456-kuba-pieczonka" target="_blank" rel="noopener noreferrer">reading books</a>,
-      <a href="https://letterboxd.com/Arkantanti/" target="_blank" rel="noopener noreferrer">watching movies</a>, or playing games — plus a few other hobbies that won't fit in this paragraph.
+      When I'm taking a break from science I'm probably <a href="https://www.goodreads.com/user/show/155463456-kuba-pieczonka" data-note="goodreads" data-note-at="below" data-note-dx="-4" target="_blank" rel="noopener noreferrer">reading books</a>,
+      <a href="https://letterboxd.com/Arkantanti/" data-note="letterboxd" data-note-at="below" data-note-dx="5" target="_blank" rel="noopener noreferrer">watching movies</a>, or playing games — plus a few other hobbies that won't fit in this paragraph.
     </p>
   </section>
+
+  <!-- The doors, as pinned paper scraps: wobbly hand-drawn outlines,
+       tilted and staggered, handwritten notes with live content. -->
+  <nav class="tiles" aria-label="Site">
+    {
+      tiles.map((t) => (
+        <a class={`tile ${t.cls}`} href={t.href}>
+          <svg class="scrap" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d={t.path} vector-effect="non-scaling-stroke" />
+            <path class="pass2" d={t.pass2} vector-effect="non-scaling-stroke" />
+          </svg>
+          {t.extra === 'tape' && <span class="tape" aria-hidden="true" />}
+          {t.extra === 'pin' && (
+            <svg class="pin" viewBox="0 0 32 32" aria-hidden="true">
+              <!-- Seen from above: wide base disc, smaller raised cap, glint. -->
+              <path class="sketch pin-base" d="M6.5 16.4 C6.2 11, 10.4 6.8, 16 6.6 C21.6 6.4, 25.8 10.6, 25.6 16.2 C25.4 21.6, 21.2 25.6, 15.8 25.5 C10.6 25.4, 6.8 21.6, 6.5 16.4 Z" />
+              <path class="sketch pin-cap" d="M10.8 14.8 C10.7 11.8, 12.9 9.9, 15.6 9.9 C18.5 9.9, 20.4 12, 20.3 14.8 C20.2 17.6, 18.1 19.5, 15.4 19.4 C12.8 19.3, 10.9 17.4, 10.8 14.8 Z" />
+              <path class="sketch" d="M13.2 13.6 C13.5 12.5, 14.4 11.9, 15.5 11.9" />
+            </svg>
+          )}
+          {t.extra === 'clip' && (
+            <svg class="clip" viewBox="0 0 24 64" aria-hidden="true">
+              <path class="sketch" d="M16.5 20 V48 a4 4 0 0 1 -8 0 V14 a7 7 0 0 1 14 0 V52 a10 10 0 0 1 -20 0 V22" />
+            </svg>
+          )}
+          <span class="tile-name">{t.name}</span>
+          {t.note && <span class="tile-note hand">{t.note}</span>}
+        </a>
+      ))
+    }
+  </nav>
 </Base>
 
+<script>
+  // Margin notes. Each [data-note] link gets one hand-drawn arrow that
+  // leaves the link, swoops out and lands on a handwritten note: in the
+  // left/right page margin, or in the empty band above or below the intro.
+  // The SVG sits BEHIND the paragraphs, and the text carries a bg-colored
+  // halo, so where an arrow crosses words it looks like it passes behind.
+  const SVG = 'http://www.w3.org/2000/svg';
+  type Spot = 'left' | 'right' | 'above' | 'below';
+
+  // Stable pseudo-random in [0,1): same layout on every load.
+  const rnd = (i: number, k: number) => {
+    const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+
+  function clear(section: HTMLElement) {
+    section.querySelectorAll('.mn-layer, .mn-note').forEach((n) => n.remove());
+  }
+
+  function draw(section: HTMLElement) {
+    clear(section);
+    const links = [...section.querySelectorAll<HTMLAnchorElement>('a[data-note]')];
+    const box = section.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const vw = document.documentElement.clientWidth;
+    const room = Math.min(box.left, vw - box.right); // narrower page margin
+    if (!links.length || room < 5 * rem) return;
+
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'mn-layer');
+    svg.setAttribute('aria-hidden', 'true');
+    section.prepend(svg);
+
+    const gap = 1.2 * rem; // text column edge → margin note
+    const lh = parseFloat(getComputedStyle(section.querySelector('p')!).lineHeight);
+    // Free bands: between the hello and the intro, and between the intro
+    // and the tiles (section-relative centers).
+    const prev = section.previousElementSibling?.getBoundingClientRect();
+    const next = section.nextElementSibling?.getBoundingClientRect();
+    const aboveC = prev ? -(box.top - prev.bottom) / 2 : -lh;
+    const belowC = next ? box.height + (next.top - box.bottom) * 0.42 : box.height + lh;
+    let tooNarrow = false;
+
+    // 1) Create + measure notes.
+    const items = links.map((a, i) => {
+      const rects = a.getClientRects();
+      const r = rects[rects.length - 1];
+      const cx = (r.left + r.right) / 2 - box.left;
+      const spot = (a.dataset.noteAt as Spot) ?? (cx < box.width / 2 ? 'left' : 'right');
+      const margin = spot === 'left' || spot === 'right';
+      const up = spot === 'above' || (margin && (a.dataset.noteFrom ?? 'top') === 'top');
+      const note = document.createElement('p');
+      note.className = `mn-note hand mn-${spot}`;
+      note.setAttribute('aria-hidden', 'true');
+      note.textContent = a.dataset.note!;
+      note.style.setProperty('--mn-k', (0.4 + rnd(i, 1) * 1.2 * (i % 2 ? -1 : 1)).toFixed(2));
+      section.append(note);
+      const { width: w, height: h } = note.getBoundingClientRect();
+      let x = 0;
+      let y = 0;
+      if (margin) {
+        if (w * 1.05 + gap > room - 0.5 * rem) tooNarrow = true;
+        x = spot === 'right' ? box.width + gap : -gap - w;
+        y = up
+          ? r.top - box.top - lh * (1.1 + rnd(i, 2) * 0.6) - h / 2
+          : r.bottom - box.top + lh * (0.7 + rnd(i, 2) * 0.6) - h / 2;
+      } else {
+        const dx = a.dataset.noteDx ? parseFloat(a.dataset.noteDx) * rem : (rnd(i, 2) - 0.5) * 6 * rem;
+        x = cx + dx - w / 2;
+        y = (spot === 'above' ? aboveC : belowC) - h / 2;
+      }
+      return { r, spot, margin, up, note, x, y, w, h };
+    });
+    if (tooNarrow) return clear(section);
+
+    // 2a) Margin notes: centers snap to the gaps BETWEEN text lines (never
+    // level with a line, so no strike-through look); overlaps move on.
+    const gaps: number[] = [];
+    section.querySelectorAll<HTMLElement>('.about-bio').forEach((p) => {
+      const pr = p.getBoundingClientRect();
+      const n = Math.round(pr.height / lh);
+      for (let k = 0; k <= n; k++) gaps.push(pr.top - box.top + k * lh);
+    });
+    const last = Math.max(...gaps);
+    for (let k = 1; k <= 3; k++) gaps.push(last + k * lh, gaps[0] - k * lh);
+    gaps.sort((p, q) => p - q);
+    for (const side of ['left', 'right']) {
+      let bottom = -Infinity;
+      items
+        .filter((it) => it.spot === side)
+        .sort((p, q) => p.y - q.y)
+        .forEach((it) => {
+          const want = it.y + it.h / 2;
+          const ok = gaps.filter((g) => g - it.h / 2 >= bottom + 2);
+          const g = ok.reduce((best, c) => (Math.abs(c - want) < Math.abs(best - want) ? c : best), ok[0] ?? want);
+          it.y = g - it.h / 2;
+          bottom = it.y + it.h;
+        });
+    }
+    // 2b) Band notes: keep inside the column, spread apart sideways.
+    for (const band of ['above', 'below']) {
+      let right = -Infinity;
+      items
+        .filter((it) => it.spot === band)
+        .sort((p, q) => p.x - q.x)
+        .forEach((it) => {
+          it.x = Math.min(Math.max(it.x, 0, right + 1.5 * rem), box.width - it.w);
+          right = it.x + it.w;
+        });
+    }
+
+    // 3) Arrows.
+    items.forEach((it, i) => {
+      const { r, spot, margin, up, note, x, y, w, h } = it;
+      note.style.left = `${x}px`;
+      note.style.top = `${y}px`;
+
+      const linkL = r.left - box.left;
+      const linkR = r.right - box.left;
+      const sx = linkL + (linkR - linkL) * (0.35 + rnd(i, 3) * 0.3);
+      const sy = up ? r.top - box.top - 2 : r.bottom - box.top + 3;
+      const v = up ? -1 : 1;
+      const ncx = x + w / 2;
+      const ncy = y + h / 2;
+      let tx: number, ty: number, c1x: number, c1y: number, c2x: number, c2y: number;
+
+      if (margin) {
+        // Leave vertically, bow outward, land horizontally on the note.
+        const dir = spot === 'right' ? 1 : -1;
+        tx = spot === 'right' ? x - 0.35 * rem : x + w + 0.35 * rem;
+        ty = ncy;
+        c1x = sx + dir * (10 + rnd(i, 6) * 30);
+        c1y = sy + v * lh * (1.3 + rnd(i, 4) * 0.7);
+        c2x = tx - dir * (2.5 + rnd(i, 5) * 2.5) * rem;
+        c2y = ty + v * lh * (0.5 + rnd(i, 7) * 0.4);
+      } else if (Math.abs(ncx - sx) > w / 2 + 0.6 * rem) {
+        // Note sits off to one side: curve out and land on its near side.
+        const dir = ncx > sx ? 1 : -1;
+        tx = ncx - dir * (w / 2 + 0.35 * rem);
+        ty = ncy + v * -0.15 * h;
+        const dy = Math.abs(ty - sy);
+        c1x = sx + dir * (4 + rnd(i, 6) * 12);
+        c1y = sy + v * dy * (0.7 + rnd(i, 4) * 0.4);
+        c2x = tx - dir * (1.5 + rnd(i, 5) * 1.5) * rem;
+        c2y = ty + (rnd(i, 7) - 0.5) * 0.4 * h;
+      } else {
+        // Note roughly straight above/below: arrive at its edge vertically.
+        tx = ncx + (rnd(i, 5) - 0.5) * w * 0.4;
+        ty = up ? y + h + 0.2 * rem : y - 0.2 * rem;
+        const dy = Math.abs(ty - sy);
+        c1x = sx + (rnd(i, 6) - 0.5) * 2 * rem;
+        c1y = sy + v * dy * 0.45;
+        c2x = tx + (rnd(i, 7) - 0.5) * 2 * rem;
+        c2y = ty - v * dy * 0.4;
+      }
+
+      // Arrowhead follows the final tangent (c2 → tip).
+      const ang = Math.atan2(ty - c2y, tx - c2x);
+      const head = (da: number, len: number) =>
+        `${tx - Math.cos(ang + da) * len} ${ty - Math.sin(ang + da) * len}`;
+      const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('class', 'sketch mn-arrow');
+      path.setAttribute(
+        'd',
+        `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}` +
+          ` M ${head(0.5, 9)} L ${tx} ${ty} L ${head(-0.45, 8)}`
+      );
+      svg.append(path);
+    });
+  }
+
+  const section = document.querySelector<HTMLElement>('[data-margin-notes]');
+  if (section) {
+    const redraw = () => draw(section);
+    document.fonts.ready.then(redraw);
+    new ResizeObserver(redraw).observe(section);
+  }
+</script>
+
 <style>
-  .hero {
+  .hello {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
     margin-top: var(--space-l);
+    /* Room for above-notes between the hello and the intro. */
     margin-bottom: var(--space-2xl);
   }
-  .hero-name {
-    font-size: var(--step-5);
+  .portrait {
+    flex: none;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    object-fit: cover;
+    border-radius: var(--portrait-radius);
+    box-shadow: var(--shadow-sm);
+  }
+  /* Note column: arrow on the left (pointing back at the photo), the
+     handwritten line to its right, the real name underneath in mono. */
+  .hello-note {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'arrow hand';
+    align-items: center;
+    column-gap: var(--space-2xs);
+  }
+  .hello-arrow {
+    grid-area: arrow;
+    width: var(--space-3xl);
+    align-self: start;
+    margin-top: var(--space-xs);
+  }
+  .hello-hand {
+    grid-area: hand;
     margin: 0;
+    font-size: var(--step-4);
+    transform: rotate(var(--sketch-tilt));
+    transform-origin: left center;
+  }
+  .hello-me {
+    font-size: var(--step-2);
   }
   .about {
-    margin-top: var(--space-2xl);
+    position: relative;
+    /* Extra room above the tiles: a band for below-notes. */
+    margin-bottom: var(--space-3xl);
   }
-  .about-title {
-    font-size: var(--step-2);
-    margin: 0 0 var(--space-s);
+  /* Margin-note layer (built by script). Lives outside the text column,
+     in the right page margin; never intercepts clicks. */
+  .about :global(.mn-layer) {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
   }
+  .about :global(.mn-note) {
+    position: absolute;
+    margin: 0;
+    font-size: var(--step-1);
+    white-space: nowrap;
+    pointer-events: none;
+    transform: rotate(calc(var(--sketch-tilt) * var(--mn-k, 1)));
+  }
+  .about :global(.mn-left) {
+    transform-origin: right center;
+  }
+  .about :global(.mn-right) {
+    transform-origin: left center;
+  }
+  .about :global(.mn-above),
+  .about :global(.mn-below) {
+    transform-origin: center;
+  }
+  .about :global(.mn-arrow) {
+    stroke-width: var(--sketch-stroke-thin);
+    opacity: var(--sketch-arrow-opacity);
+  }
+  /* Paragraphs sit above the arrow layer; the bg-colored halo knocks the
+     arrows out around each letter, so they read as passing behind text. */
   .about-bio {
-    max-width: var(--measure);
+    position: relative;
+    z-index: 1;
+    text-shadow: var(--sketch-knockout);
     margin: 0 0 var(--space-2xs);
     font-size: var(--step-0);
     color: var(--color-muted);
@@ -97,43 +433,82 @@ const nowDate = currentNow?.data.date
     opacity: 0.55;
   }
 
+  /* Scrap board. Desktop: a 12-col grid where each scrap gets its own
+     span, tilt (--k × --scrap-tilt) and nudge (--dx/--dy), so the board
+     reads as pinned paper, not a bento. Narrower: simpler flows below. */
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: var(--space-s);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-m);
+    padding-block: var(--space-s);
   }
   .tile {
+    --k: 0;
+    --dx: 0px;
+    --dy: 0px;
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-2xs);
     justify-content: space-between;
-    min-height: 11rem;
+    gap: var(--space-s);
+    min-height: 10rem;
+    padding: var(--space-m) var(--space-l) var(--space-m) var(--space-m);
     color: var(--color-text);
     text-decoration: none;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-m);
-    box-shadow: var(--shadow-sm);
-    transition:
-      background var(--dur-base) var(--ease-out),
-      transform var(--dur-base) var(--ease-out),
-      box-shadow var(--dur-base) var(--ease-out);
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--scrap-tilt) * var(--k)));
+    transition: transform var(--dur-base) var(--ease-out);
   }
-  .tile:hover {
-    background: var(--color-surface-2);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+  .t-projects { grid-column: 1 / span 7; --k: -0.6; }
+  .t-now      { grid-column: 8 / span 5; --k: 1; --dy: var(--space-m); }
+  .t-blog     { grid-column: 1 / span 4; --k: 1.3; --dx: var(--space-l); --dy: calc(-1 * var(--space-s)); }
+  .t-resume   { grid-column: 5 / span 4; --k: -1; --dx: var(--space-s); --dy: var(--space-m); }
+  .t-contact  { grid-column: 9 / span 4; --k: 0.5; --dy: calc(-1 * var(--space-2xs)); }
+
+  /* Hover: the scrap straightens and lifts above its neighbours. */
+  .tile:hover,
+  .tile:focus-visible {
+    z-index: 2;
+    transform: translate(var(--dx), calc(var(--dy) - var(--space-3xs))) rotate(0deg);
   }
   .tile:focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline-offset: var(--space-2xs);
   }
-  .tile:hover .tile-meta {
-    color: var(--color-accent);
+  .tile > :not(.scrap, .tape, .clip, .pin) {
+    position: relative;
+    z-index: 1;
   }
-  .tile-wide {
-    grid-column: span 2;
+  .scrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(var(--shadow-sm));
+    transition: filter var(--dur-base) var(--ease-out);
+  }
+  .scrap path {
+    fill: var(--color-surface);
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-opacity: var(--scrap-outline-opacity);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: fill var(--dur-base) var(--ease-out);
+  }
+  /* Second, fainter pen pass: the classic sketched double line. */
+  .scrap .pass2 {
+    fill: none;
+    stroke-opacity: calc(var(--scrap-outline-opacity) * 0.5);
+  }
+  .tile:hover .scrap .pass2 {
+    fill: none;
+  }
+  .tile:hover .scrap {
+    filter: drop-shadow(var(--shadow-md));
+  }
+  .tile:hover .scrap path {
+    fill: var(--color-surface-2);
   }
   .tile-name {
     font-family: var(--font-display);
@@ -142,26 +517,89 @@ const nowDate = currentNow?.data.date
     line-height: var(--leading-tight);
     letter-spacing: -0.01em;
   }
-  .tile-preview {
-    color: var(--color-muted);
-    font-size: var(--step--1);
-    line-height: var(--leading-snug);
-  }
-  .tile-meta {
+  .tile-note {
+    font-size: var(--step-1);
     transition: color var(--dur-fast) var(--ease-out);
   }
-  @media (max-width: 40rem) {
-    .tile-wide {
-      grid-column: span 1;
+  .tile:hover .tile-note {
+    color: var(--color-accent);
+  }
+
+  /* Drawn extras (max two on the board). */
+  .tape {
+    position: absolute;
+    z-index: 2;
+    top: calc(-1 * var(--space-xs));
+    left: 50%;
+    width: var(--space-3xl);
+    height: var(--space-m);
+    translate: -50% 0;
+    rotate: -5deg;
+    background: color-mix(in srgb, var(--color-sketch) var(--tape-strength), transparent);
+    clip-path: polygon(0 8%, 4% 0, 7% 12%, 93% 0, 97% 10%, 100% 0, 100% 92%, 96% 100%, 93% 88%, 7% 100%, 3% 90%, 0 100%);
+  }
+  .pin {
+    position: absolute;
+    z-index: 2;
+    top: calc(-1 * var(--space-2xs));
+    left: 46%;
+    width: var(--space-xl);
+    height: var(--space-xl);
+    overflow: visible;
+    filter: drop-shadow(var(--shadow-sm));
+  }
+  .pin .pin-base {
+    fill: color-mix(in srgb, var(--color-sketch) var(--pin-fill-strength), var(--color-surface));
+  }
+  .pin .pin-cap {
+    fill: color-mix(in srgb, var(--color-sketch) calc(var(--pin-fill-strength) + 25%), var(--color-surface));
+  }
+  .clip {
+    position: absolute;
+    z-index: 2;
+    top: calc(-1 * var(--space-m));
+    right: var(--space-l);
+    width: var(--space-m);
+    height: var(--space-2xl);
+    rotate: 10deg;
+    overflow: visible;
+  }
+
+  @media (max-width: 56rem) {
+    .tiles {
+      grid-template-columns: 1fr 1fr;
     }
-    /* One column of doors: compress to content height so Home isn't a
-       long corridor of empty tiles. */
+    .tile {
+      --dx: 0px;
+      --dy: 0px;
+    }
+    .t-projects { grid-column: 1 / -1; }
+    .t-now, .t-blog, .t-resume, .t-contact { grid-column: auto; }
+    .t-now, .t-resume { --dy: var(--space-s); }
+  }
+  @media (max-width: 40rem) {
+    /* One column of scraps, compressed to content height, tilts halved. */
+    .tiles {
+      grid-template-columns: 1fr;
+    }
     .tile {
       min-height: 0;
-      gap: var(--space-s);
+      --dy: 0px;
+      transform: rotate(calc(var(--scrap-tilt) * var(--k) * 0.5));
     }
-    .hero-name {
-      font-size: var(--step-4);
+    .t-now, .t-blog, .t-resume, .t-contact { grid-column: auto; --dy: 0px; }
+    .hello {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2xs);
+    }
+    .hello-arrow {
+      width: var(--space-2xl);
+      margin: 0 0 0 var(--space-m);
+      transform: rotate(90deg);
+    }
+    .hello-hand {
+      font-size: var(--step-3);
     }
   }
 </style>
