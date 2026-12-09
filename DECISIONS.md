@@ -628,3 +628,12 @@ owner sign-off: "okay phase over")
     ±0.42, stronger steering), 400 steps, seed 4; label moved down to sit
     just above it. Drawing cropped to its content (viewBox 176×112) and
     --note-sketch-width 15rem → 12rem, so the figure keeps its size.
+- **Drawing tools moved into the repo (owner, 2026-12-10):** tools/sketch/
+  (poster/ + knot/, README, .gitignore for previews and reference images).
+  Regenerating from them reproduces both components byte-for-byte (only
+  the header comments changed to point here). Reference posters stay OUT
+  of the repo.
+- **Palette: stays as is for now (owner).** The deferred "loosen the
+  palette" step is dropped for the moment — one old-gold accent, sketch
+  ink in --color-sketch.
+- Next: more personal drawings on Home.
