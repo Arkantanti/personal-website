@@ -725,3 +725,15 @@ owner sign-off: "okay phase over")
   - Checked at 390/600/768/900/1000/1200/1366/1440/1520: no horizontal
     overflow anywhere; inner pages (projects, blog, post, /now, past /now,
     contact, 404) also overflow-free at 390/700/1000.
+- **Merged to main + pushed (owner, 2026-12-10):** main fast-forwarded to
+  home-sketch-style at da3c855.
+- **/now archive spine on phones (owner noticed it vanished):** the old
+  rule hiding the archive nodes below 48rem (left over from the pre-scrap
+  sidebar with a top border) is removed on /now and past /now pages; the
+  taped archive scrap keeps its hand-drawn spine at every width.
+- **Spine nodes realigned (owner: dots drifted off the line).** Not
+  intended: the spine script measured nodes in screen space, but the
+  /now archive sits on a ROTATED paper scrap, so positions drifted further
+  down the list. It now measures with offsetLeft/offsetTop (transform-
+  free, in the host's own coordinates), and the line's hand drift fades
+  to zero near each node so it passes straight through every loop.

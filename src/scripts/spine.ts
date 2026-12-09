@@ -43,25 +43,40 @@ function draw(host: HTMLElement) {
     (n) => n.offsetParent !== null && n.closest('[data-spine]') === host
   );
   if (!anchors.length) return;
-  const box = host.getBoundingClientRect();
-  if (!box.height) return;
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  // Measure in the host's OWN (untransformed) coordinates: the spine SVG is
+  // drawn inside the host, so if an ancestor is rotated (the /now archive
+  // sits on a tilted paper scrap) screen-space rects would drift away from
+  // the line further down. offsetLeft/Top ignore transforms.
+  const height = host.offsetHeight;
+  if (!height) return;
 
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   const seed = Number(host.dataset.spine) || 1;
   const r = Number(host.dataset.spineR) || 5;
   const nodes = anchors.map((a) => {
-    const b = a.getBoundingClientRect();
-    return { x: b.left + b.width / 2 - box.left, y: b.top + b.height / 2 - box.top, kind: a.dataset.spineNode || 'open' };
+    let x = a.offsetWidth / 2;
+    let y = a.offsetHeight / 2;
+    for (let e: HTMLElement | null = a; e && e !== host; e = e.offsetParent as HTMLElement | null) {
+      x += e.offsetLeft;
+      y += e.offsetTop;
+    }
+    return { x, y, kind: a.dataset.spineNode || 'open' };
   });
   const x0 = nodes[0].x;
   const top = nodes[0].y - 0.8 * rem;
   // The line runs solid to the bottom of the last entry, then dries out.
-  const last = Math.max(nodes[nodes.length - 1].y, box.height - 0.5 * rem);
+  const last = Math.max(nodes[nodes.length - 1].y, height - 0.5 * rem);
   const tail = (Number(host.dataset.spineTail) || 4) * rem;
   // Slow hand drift + a little tremor; never more than ~1.5px off.
-  const xAt = (y: number) =>
-    x0 + 0.9 * Math.sin(y / 61 + seed) + 0.5 * Math.sin(y / 19 + seed * 2) + (rnd(seed, Math.round(y)) - 0.5) * 0.35;
+  // ...and the drift fades out near each node, so the line runs straight
+  // through the middle of every loop.
+  const nearest = (y: number) => Math.min(...nodes.map((n) => Math.abs(n.y - y)));
+  const xAt = (y: number) => {
+    const fade = Math.min(1, nearest(y) / 24);
+    const drift = 0.9 * Math.sin(y / 61 + seed) + 0.5 * Math.sin(y / 19 + seed * 2) + (rnd(seed, Math.round(y)) - 0.5) * 0.35;
+    return x0 + drift * fade * fade;
+  };
 
   const svg = el('svg', { class: 'spine', 'aria-hidden': 'true' });
 
