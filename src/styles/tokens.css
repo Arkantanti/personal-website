@@ -38,6 +38,7 @@
   --doodle-width: 7.5rem;        /* line-drawing doodles next to notes */
   --doodle-letter-ink: 45%;      /* hand-lettered titles: fill = sketch ink mixed to transparent */
   --doodle-letter-stroke: 0.75px; /* ...and their pen outline */
+  --goodreads-mark-width: 7rem;   /* the goodreads wordmark note (left margin) */
   --note-sketch-width: 12rem;     /* drawings used as margin notes (the AI-safety knot) */
   --knot-halo: 3px;              /* gap where the knot's thread crosses over itself */
   --note-icon-ink: 30%;          /* sketched logos in notes: fill strength (overlaps darken) */
@@ -90,7 +91,11 @@
 
   /* Home portrait (photo at the top of Home, next to the hello). */
   --portrait-size: 8rem;
-  --portrait-radius: var(--radius-md);
+  --portrait-radius: 2px;       /* a print, square-cornered, on the sticky note */
+  /* The sticky note the photo is stuck to (paper color: per theme, below). */
+  --sticky-pad: var(--space-xs);
+  --sticky-tilt: -2.5deg;
+  --photo-tape-strength: 45%;   /* tape holding the photo onto the note (stronger than --tape-strength: it sits on a photo) */
 
   --dur-fast: 150ms;
   --dur-base: 200ms;
@@ -117,6 +122,7 @@
   --color-accent-hover: #c08e2f; /* dimmed gold for hovered accent fills */
   --color-accent-ink: #1c130b;   /* text ON accent fills */
   --color-sketch: #e6c29a;       /* warm chalk for sketches (11:1 on bg) */
+  --sticky-paper: color-mix(in srgb, var(--color-accent) 50%, var(--color-surface)); /* sticky-note yellow, dimmed for the dark room */
 
   --grain-opacity: 0.05;         /* paper grain strength (0 = off) */
 
@@ -141,6 +147,7 @@
   --color-accent-hover: #6b4f0b;
   --color-accent-ink: #fbf6ec;
   --color-sketch: #8b4a24;       /* sepia ink for sketches (5.9:1 on bg) */
+  --sticky-paper: color-mix(in srgb, #d9a441 45%, var(--color-surface)); /* sticky-note yellow (the dark theme's gold, on paper) */
 
   --grain-opacity: 0.04;
 

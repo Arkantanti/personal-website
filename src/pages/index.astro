@@ -9,6 +9,8 @@ import LifeIsBeautiful from '../components/sketches/LifeIsBeautiful.astro';
 import portrait from '../assets/portrait.jpeg';
 import { roughRect } from '../utils/sketch';
 import AiSafetyKnot from '../components/sketches/AiSafetyKnot.astro';
+import GoodreadsMark from '../components/sketches/GoodreadsMark.astro';
+import BookCover from '../components/sketches/BookCover.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -34,6 +36,10 @@ const nowBullets = (currentNow?.body ?? '')
 // Prefer a bullet without a link (linked ones usually repeat a project).
 const nowLine = nowBullets.find((b) => !b.includes('](')) ?? nowBullets[0];
 
+// Sticky note behind the photo: the scrap outline, minus the bottom-right
+// corner (that corner curls up, drawn separately).
+const stickySheet = 'M 0.6 0.9 Q 30 0.2, 50 0.8 Q 75 1.4, 99.4 0.4 Q 99 30, 99.3 50 Q 99.6 70, 99.2 84.6 C 93 90, 88 95, 84 99.4 Q 60 99, 40 99.6 Q 20 100, 0.8 99.2 Q 0.2 70, 0.6 50 Q 1 25, 0.6 0.9 Z';
+
 // The scraps: placement (desktop 12-col grid), tilt multiplier, nudge,
 // one drawn extra each on at most two of them.
 const tiles = [
@@ -48,15 +54,29 @@ const tiles = [
 <Base title="Jakub Pieczonka" showNav={false}>
   <h1 class="visually-hidden">Jakub Pieczonka</h1>
   <section class="hello">
-    <Image
-      class="portrait"
-      src={portrait}
-      alt="Portrait of Jakub Pieczonka"
-      width={320}
-      height={320}
-      densities={[1, 2]}
-      loading="eager"
-    />
+    <!-- The photo, stuck onto a sticky note: hand-drawn square of note
+         paper (gold-tinted), adhesive band along the top, bottom-right
+         corner curling up. -->
+    <div class="sticky">
+      <svg class="sticky-paper" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path class="sticky-sheet" d={stickySheet} vector-effect="non-scaling-stroke" />
+        <path class="sticky-glue" d="M 1.5 1.5 L 98.5 1 L 98.6 15 L 1.4 15.4 Z" />
+        <path class="sticky-curl" d="M 84 99.4 C 88 95, 93 90, 99.2 84.6 C 96.5 92.5, 93 96.5, 84 99.4 Z" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="sticky-photo">
+        <Image
+          class="portrait"
+          src={portrait}
+          alt="Portrait of Jakub Pieczonka"
+          width={320}
+          height={320}
+          densities={[1, 2]}
+          loading="eager"
+        />
+        <span class="sticky-tape sticky-tape-l" aria-hidden="true"></span>
+        <span class="sticky-tape sticky-tape-r" aria-hidden="true"></span>
+      </div>
+    </div>
     <div class="hello-note">
       <svg class="hello-arrow" viewBox="0 0 100 50" aria-hidden="true">
         <path class="sketch" d="M96 14 C80 3, 60 5, 46 17 S20 37, 7 30" />
@@ -76,6 +96,11 @@ const tiles = [
        text (letters knock them out). Drawn by the script below; hidden when
        the margins are too narrow. -->
   <section class="about" aria-label="About" data-margin-notes>
+    <!-- Below the wide breakpoint the drawings sit in the text flow: the
+         knot here above the intro, the book + poster in a row after the
+         hobbies paragraph. Slots marked data-flow-fill are filled from the
+         note templates by the script (space is reserved by CSS). -->
+    <div class="flow-knot" data-flow-for="ai-safety" data-flow-fill="ai-safety" aria-hidden="true"></div>
     <p class="about-bio">
       I dabble in maths and CS, currently doing a bachelor's in the latter. Presently <a href="/projects" data-note="ai-safety" data-note-sketch data-note-at="above" data-note-dx="0">untangling the knots</a> of AI Safety.
       I like learning things and I like trying things. This site is a shadow of what <a href="/now">I'm doing</a> and <a href="/blog">what I'm thinking</a>.
@@ -86,18 +111,28 @@ const tiles = [
       Currently, I'm a first year undergraduate at University of Cambridge.
     </p>
     <p class="about-bio">
-      When I'm taking a break from science I'm probably <a href="https://www.goodreads.com/user/show/155463456-kuba-pieczonka" data-note="goodreads" data-note-at="below" data-note-dx="-4" target="_blank" rel="noopener noreferrer">reading books</a>,
-      <a href="https://letterboxd.com/Arkantanti/" data-note="letterboxd" data-note-at="below" data-note-dx="20" target="_blank" rel="noopener noreferrer">watching movies</a>, or playing games — plus a few other hobbies that won't fit in this paragraph.
+      When I'm taking a break from science I'm probably <a href="https://www.goodreads.com/user/show/155463456-kuba-pieczonka" data-note="goodreads" data-note-sketch data-note-at="below" data-note-hang="left" target="_blank" rel="noopener noreferrer">reading books</a>, playing games,
+      or <a href="https://letterboxd.com/Arkantanti/" data-note="letterboxd" data-note-at="below" data-note-dx="20" data-note-hang="right" data-note-lift target="_blank" rel="noopener noreferrer">watching movies</a> — plus a few other hobbies that won't fit in this paragraph.
     </p>
     <!-- Doodles that belong to a margin note: placed by the script right
          next to the note named in data-doodle-for (hidden when notes are). -->
-    <figure class="doodle" data-doodle-for="letterboxd">
-      <LifeIsBeautiful />
-    </figure>
+    <div class="doodle-row">
+      <figure class="doodle" data-doodle-for="goodreads">
+        <div class="flow-label" data-flow-for="goodreads" data-flow-fill="goodreads" aria-hidden="true"></div>
+        <BookCover />
+      </figure>
+      <figure class="doodle" data-doodle-for="letterboxd">
+        <div class="flow-label hand" data-flow-for="letterboxd" data-flow-fill="letterboxd" data-flow-text="letterboxd" aria-hidden="true"></div>
+        <LifeIsBeautiful />
+      </figure>
+    </div>
     <!-- Hand-drawn icons for margin notes: the script prepends the one whose
          data-note-icon matches the note's name. Letterboxd = its three
          overlapping dots, sketched in pen (ink only, no brand colors). -->
     <!-- data-note-sketch: the note is ONLY the drawing (no text). -->
+    <template data-note-icon="goodreads">
+      <GoodreadsMark />
+    </template>
     <template data-note-icon="ai-safety">
       <AiSafetyKnot />
     </template>
@@ -157,6 +192,68 @@ const tiles = [
     return x - Math.floor(x);
   };
 
+  // Wide screens put the notes and drawings in the page margins; below
+  // this the drawings sit in the text flow and arrows point at them there.
+  // KEEP IN SYNC with the 85rem media queries in the styles below.
+  const WIDE = window.matchMedia('(min-width: 85rem)');
+
+  /** One hand-drawn arrow (cubic + arrowhead along its final tangent). */
+  function pen(svg: SVGSVGElement, sx: number, sy: number, c1x: number, c1y: number, c2x: number, c2y: number, tx: number, ty: number) {
+    const ang = Math.atan2(ty - c2y, tx - c2x);
+    const head = (da: number, len: number) => `${tx - Math.cos(ang + da) * len} ${ty - Math.sin(ang + da) * len}`;
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('class', 'sketch mn-arrow');
+    path.setAttribute('d', `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty} M ${head(0.5, 9)} L ${tx} ${ty} L ${head(-0.45, 8)}`);
+    svg.append(path);
+  }
+
+  /** Flow layout: fill the in-text slots from the note templates (once)
+   *  and point a short arrow from each link to its drawing. */
+  function drawFlow(section: HTMLElement, links: HTMLElement[]) {
+    section.querySelectorAll<HTMLElement>('[data-flow-fill]').forEach((slot) => {
+      if (slot.childElementCount) return;
+      const tpl = section.querySelector<HTMLTemplateElement>(`template[data-note-icon="${slot.dataset.flowFill}"]`);
+      if (tpl) slot.append(tpl.content.cloneNode(true));
+      if (slot.dataset.flowText) slot.append(' ', slot.dataset.flowText);
+    });
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'mn-layer');
+    svg.setAttribute('aria-hidden', 'true');
+    section.prepend(svg);
+    const box = section.getBoundingClientRect();
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // The knot above the intro sits over its phrase (clamped to the column),
+    // so the arrow up to it stays short.
+    const knot = section.querySelector<HTMLElement>('.flow-knot');
+    const knotLink = section.querySelector<HTMLElement>('[data-note="ai-safety"]');
+    const drawing = knot?.firstElementChild as HTMLElement | null;
+    if (knot && knotLink && drawing) {
+      const lr = knotLink.getClientRects()[0];
+      const w = drawing.getBoundingClientRect().width;
+      const cx = (lr.left + lr.right) / 2 - box.left;
+      knot.style.paddingLeft = `${Math.max(0, Math.min(cx - w / 2, box.width - w))}px`;
+    }
+    links.forEach((a, i) => {
+      const target = section.querySelector<HTMLElement>(`[data-flow-for="${a.dataset.note}"]`);
+      if (!target || !target.offsetParent) return;
+      // Measure the drawing itself, not its (possibly full-width) slot.
+      const t = (target.classList.contains('flow-knot') ? target.firstElementChild ?? target : target).getBoundingClientRect();
+      const rects = a.getClientRects();
+      const above = t.bottom <= rects[0].top;
+      const r = above ? rects[0] : rects[rects.length - 1];
+      const sx = (r.left + r.right) / 2 - box.left;
+      const sy = above ? r.top - box.top - 2 : r.bottom - box.top + 3;
+      // Aim at the drawing, as close to straight as its middle half allows.
+      const tx = Math.min(Math.max(sx, t.left - box.left + t.width * 0.3), t.right - box.left - t.width * 0.3);
+      // Up into the drawing's middle (like the wide layout), or down onto a
+      // label's top edge.
+      const ty = above ? t.top - box.top + t.height * 0.8 : t.top - box.top - 0.3 * rem;
+      const dy = ty - sy;
+      const bow = (0.3 + rnd(i, 6) * 0.5) * rem * (i % 2 ? -1 : 1); // slight, alternating
+      pen(svg, sx, sy, sx + bow, sy + dy * 0.4, tx + bow, ty - dy * 0.35, tx, ty);
+    });
+  }
+
   function clear(section: HTMLElement) {
     section.querySelectorAll('.mn-layer, .mn-note').forEach((n) => n.remove());
     section.querySelectorAll('.doodle').forEach((n) => n.classList.remove('is-placed'));
@@ -164,7 +261,11 @@ const tiles = [
 
   function draw(section: HTMLElement) {
     clear(section);
-    const links = [...section.querySelectorAll<HTMLAnchorElement>('a[data-note]')];
+    // Links — or plain phrases (a <span>) for drawings — carrying data-note.
+    const links = [...section.querySelectorAll<HTMLElement>('[data-note]')];
+    const flow = !WIDE.matches;
+    section.classList.toggle('mn-flow', flow);
+    if (flow) return drawFlow(section, links);
     const box = section.getBoundingClientRect();
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const vw = document.documentElement.clientWidth;
@@ -207,11 +308,21 @@ const tiles = [
       let x = 0;
       let y = 0;
       if (margin) {
-        if (w * 1.05 + gap > room - 0.5 * rem) tooNarrow = true;
+        if (w * 1.05 + gap > room - 0.5 * rem) {
+          // A margin drawing that doesn't fit just stays out; text notes
+          // that don't fit take the whole layer down (below).
+          if (sketchOnly) {
+            note.remove();
+            return null;
+          }
+          tooNarrow = true;
+        }
         x = spot === 'right' ? box.width + gap : -gap - w;
         y = up
           ? r.top - box.top - lh * (1.1 + rnd(i, 2) * 0.6) - h / 2
           : r.bottom - box.top + lh * (0.7 + rnd(i, 2) * 0.6) - h / 2;
+        // A margin drawing sits level with its phrase.
+        if (sketchOnly) y = (r.top + r.bottom) / 2 - box.top - h / 2;
       } else {
         const dx = a.dataset.noteDx ? parseFloat(a.dataset.noteDx) * rem : (rnd(i, 2) - 0.5) * 6 * rem;
         x = cx + dx - w / 2;
@@ -221,7 +332,7 @@ const tiles = [
         if (sketchOnly && spot === 'above') y = -h - 1.4 * rem;
       }
       return { a, r, spot, margin, up, note, x, y, w, h };
-    });
+    }).filter((it): it is NonNullable<typeof it> => it !== null);
     if (tooNarrow) return clear(section);
 
     // 2a) Margin notes: centers snap to the gaps BETWEEN text lines (never
@@ -262,24 +373,49 @@ const tiles = [
 
     // 3) Arrows.
     items.forEach((it, i) => {
-      // A doodle tied to this note hangs in the right page margin: past the
-      // text column AND the tiles (some scraps poke out of the column), so
-      // it never needs room in the layout. Its note moves up there too and
-      // sits centered ABOVE it, like a label. If the margin is too narrow
-      // the doodle stays hidden and the note keeps its normal spot.
+      // data-note-hang="left|right": the note moves out into that page
+      // margin (level with the band below the intro), past the text column
+      // AND the tiles (some scraps poke out of the column), so it never
+      // needs room in the layout. A doodle tied to the note
+      // (.doodle[data-doodle-for]) hangs under it, the note centered above
+      // it like a label; a doodle alone implies "right". If the margin is
+      // too narrow, the doodle hides and the note keeps its band spot.
       const doodle = section.querySelector<HTMLElement>(`.doodle[data-doodle-for="${it.a.dataset.note}"]`);
-      if (doodle) {
-        doodle.classList.add('is-placed');
-        const tiles = [...(section.nextElementSibling?.children ?? [])].map((t) => t.getBoundingClientRect().right);
-        const edge = Math.max(box.right, ...tiles) - box.left; // rightmost content, section-relative
-        const left = edge + gap + 1 * rem;
-        const dw = doodle.offsetWidth;
-        if (box.left + left + doodle.getBoundingClientRect().width > vw - 0.5 * rem) {
-          doodle.classList.remove('is-placed');
+      const hang = (it.a.dataset.noteHang as 'left' | 'right' | undefined) ?? (doodle ? 'right' : undefined);
+      if (hang) {
+        doodle?.classList.add('is-placed');
+        const tiles = [...(section.nextElementSibling?.children ?? [])].map((t) => t.getBoundingClientRect());
+        const blockW = doodle ? doodle.offsetWidth : it.w;
+        const reachW = doodle ? doodle.getBoundingClientRect().width : it.w; // incl. tilt
+        let left: number;
+        let fits: boolean;
+        if (hang === 'right') {
+          const edge = Math.max(box.right, ...tiles.map((t) => t.right)) - box.left; // rightmost content
+          left = edge + gap + 1 * rem;
+          fits = box.left + left + reachW <= vw - 0.5 * rem;
         } else {
-          it.x = left + (dw - it.w) / 2;
-          doodle.style.left = `${left}px`;
-          doodle.style.top = `${it.y + it.h + 0.5 * rem}px`;
+          const edge = Math.min(box.left, ...tiles.map((t) => t.left)) - box.left; // leftmost content
+          left = edge - gap - 1 * rem - blockW;
+          fits = box.left + left - (reachW - blockW) >= 0.5 * rem;
+        }
+        if (!fits) {
+          doodle?.classList.remove('is-placed');
+        } else {
+          it.x = left + (blockW - it.w) / 2;
+          // data-note-lift: rise to just above the link's line and lead the
+          // arrow out of the TOP of the link (a margin-style arrow), so the
+          // two hanging notes don't mirror each other.
+          if (it.a.dataset.noteLift !== undefined) {
+            it.y = it.r.top - box.top - lh * 0.35 - it.h / 2;
+            it.spot = hang;
+            it.margin = true;
+            it.up = true;
+          }
+          if (doodle) {
+            doodle.dataset.side = hang;
+            doodle.style.left = `${left}px`;
+            doodle.style.top = `${it.y + it.h + 0.5 * rem}px`;
+          }
         }
       }
 
@@ -291,6 +427,10 @@ const tiles = [
       const linkR = r.right - box.left;
       const sketch = a.dataset.noteSketch !== undefined;
       // A drawing note is centered over its phrase: leave from the middle.
+      // A margin drawing sits level with its own sentence and labels itself
+      // (the journey map): no arrow needed.
+      if (sketch && margin) return;
+
       const sx = sketch
         ? Math.min(Math.max(x + w / 2, linkL + 4), linkR - 4)
         : linkL + (linkR - linkL) * (0.35 + rnd(i, 3) * 0.3);
@@ -300,7 +440,7 @@ const tiles = [
       const ncy = y + h / 2;
       let tx: number, ty: number, c1x: number, c1y: number, c2x: number, c2y: number;
 
-      if (sketch) {
+      if (sketch && spot === 'above') {
         // Drawing-only note: a short arrow straight up from the phrase to
         // the middle of the drawing, with only a slight bow.
         tx = sx;
@@ -310,6 +450,16 @@ const tiles = [
         c1y = sy - dy * 0.35;
         c2x = tx + 0.4 * rem;
         c2y = ty + dy * 0.35;
+      } else if (margin && a.dataset.noteLift !== undefined) {
+        // Lifted hanging note: leave the TOP of the link, rise just into
+        // the gap above its line and run out along it to the note.
+        const dir = spot === 'right' ? 1 : -1;
+        tx = spot === 'right' ? x - 0.35 * rem : x + w + 0.35 * rem;
+        ty = ncy;
+        c1x = sx + dir * 0.6 * rem;
+        c1y = sy - lh * 0.55;
+        c2x = tx - dir * 3 * rem;
+        c2y = ty + lh * 0.1;
       } else if (margin) {
         // Leave vertically, bow outward, land horizontally on the note.
         const dir = spot === 'right' ? 1 : -1;
@@ -373,19 +523,77 @@ const tiles = [
     /* Room for above-notes between the hello and the intro. */
     margin-bottom: var(--space-2xl);
   }
-  /* Where the notes show (≥80rem), the band also holds the knot sketch. */
-  @media (min-width: 80rem) {
+  /* Where the notes sit in the margins (≥85rem, see WIDE in the script),
+     the band also holds the knot sketch. */
+  @media (min-width: 85rem) {
     .hello {
       margin-bottom: var(--space-3xl);
     }
   }
-  .portrait {
+  /* Sticky note: square of tinted paper with a pen outline, slightly
+     askew; the photo sits on it like a print pressed onto the note. */
+  .sticky {
+    position: relative;
     flex: none;
+    padding: calc(var(--sticky-pad) * 1.5) var(--sticky-pad) calc(var(--sticky-pad) * 2.2);
+    transform: rotate(var(--sticky-tilt));
+  }
+  /* The photo is taped down at its two top corners and sits a little off
+     square on the note (top-heavy, more paper below), like a print
+     someone stuck there by hand. */
+  .sticky-photo {
+    position: relative;
+    transform: rotate(calc(var(--sticky-tilt) * -0.8));
+  }
+  .sticky-paper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(var(--shadow-sm));
+  }
+  .sticky-sheet {
+    fill: var(--sticky-paper);
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-opacity: var(--scrap-outline-opacity);
+    stroke-linejoin: round;
+  }
+  /* The adhesive band: a touch darker along the top. */
+  .sticky-glue {
+    fill: color-mix(in srgb, var(--color-bg) 12%, transparent);
+  }
+  .sticky-curl {
+    fill: color-mix(in srgb, var(--sticky-paper) 80%, var(--color-bg));
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-opacity: var(--scrap-outline-opacity);
+    stroke-linejoin: round;
+  }
+  .portrait {
+    display: block;
     width: var(--portrait-size);
     height: var(--portrait-size);
     object-fit: cover;
     border-radius: var(--portrait-radius);
     box-shadow: var(--shadow-sm);
+  }
+  .sticky-tape {
+    position: absolute;
+    top: calc(-1 * var(--space-2xs));
+    width: var(--space-xl);
+    height: var(--space-s);
+    background: color-mix(in srgb, var(--color-sketch) var(--photo-tape-strength), transparent);
+    clip-path: polygon(0 8%, 4% 0, 7% 12%, 93% 0, 97% 10%, 100% 0, 100% 92%, 96% 100%, 93% 88%, 7% 100%, 3% 90%, 0 100%);
+  }
+  .sticky-tape-l {
+    left: calc(-1 * var(--space-s));
+    rotate: -40deg;
+  }
+  .sticky-tape-r {
+    right: calc(-1 * var(--space-s));
+    rotate: 38deg;
   }
   /* Note column: arrow on the left (pointing back at the photo), the
      handwritten line to its right, the real name underneath in mono. */
@@ -429,6 +637,67 @@ const tiles = [
        from the tiles. */
     transform: rotate(calc(var(--sketch-tilt) * 0.8));
     transform-origin: top left;
+  }
+  /* In the left margin a doodle leans the other way, so its bottom also
+     swings away from the text and tiles. */
+  .doodle[data-side='left'] {
+    transform: rotate(calc(var(--sketch-tilt) * -0.8));
+  }
+  /* ---- Flow layout (below 85rem — see WIDE in the script) ----
+     The drawings sit in the text: the knot above the intro, the book and
+     the poster side by side after the hobbies paragraph, each under its
+     own label (the goodreads mark / sketched letterboxd logo); the script
+     points short arrows from the links to them. On wide screens these
+     slots stay hidden and the margin notes take over. */
+  .flow-knot,
+  .flow-label {
+    display: none;
+  }
+  @media (max-width: 84.999rem) {
+    .flow-knot {
+      display: flex;
+      justify-content: flex-start; /* script offsets it over its phrase */
+      /* reserve the drawing's height before the script fills it in */
+      min-height: calc(var(--note-sketch-width) * 112 / 176);
+      margin: 0 0 var(--space-l);
+    }
+    .doodle-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: var(--space-2xl);
+      margin-top: var(--space-xl);
+    }
+    .doodle-row .doodle {
+      position: static;
+      display: block;
+      transform: rotate(calc(var(--sketch-tilt) * -0.4));
+    }
+    .doodle-row .doodle + .doodle {
+      transform: rotate(calc(var(--sketch-tilt) * 0.5));
+    }
+    .flow-label {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.25em;
+      min-height: 2rem;
+      margin-bottom: var(--space-2xs);
+      font-size: var(--step-1);
+      white-space: nowrap;
+    }
+  }
+  @media (max-width: 40rem) {
+    .doodle-row {
+      gap: var(--space-l);
+    }
+  }
+  /* Tablet/laptop: the hello row has empty room on its right, so the knot
+     (offset over its phrase, usually right of centre) rises into it. */
+  @media (min-width: 64rem) and (max-width: 84.999rem) {
+    .flow-knot {
+      margin-top: calc(-1 * var(--space-2xl));
+    }
   }
   .doodle.is-placed {
     display: block;

@@ -32,4 +32,15 @@ commit it or put it in `public/`.
 - `knot/gen.py`: writes the component. It draws the thread in short pieces
   over page-colored halos so the crossings read as over/under.
 
+## Book under the goodreads note → `src/components/sketches/BookCover.astro`
+
+- `book/book.py`: "Solutions and Other Problems" (Allie Brosh) — cover,
+  hand-lettered title, balloon, the running creature — plus goodreads'
+  "Read" button. Coordinates are in the reference screenshot's pixels;
+  `python -I book.py <reference.png>` also writes `overlay.png` (the lines
+  in red over the faded reference). The reference is not in the repo.
+
+The goodreads wordmark above it (`GoodreadsMark.astro`) is hand-written
+SVG, not generated.
+
 Previews and `out.json` are git-ignored.

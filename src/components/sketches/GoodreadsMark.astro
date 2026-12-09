@@ -1,0 +1,25 @@
+---
+// The goodreads wordmark as the goodreads margin note's label (above the
+// book drawing): lowercase serif lettering, drawn in — pen outline with a
+// light ink fill, like the poster's hand-lettered title. Display face as
+// the base letterforms (close to goodreads' own serif).
+---
+
+<svg class="mn-sketch gr" viewBox="0 0 124 32" aria-hidden="true">
+  <text x="62" y="24" text-anchor="middle" textLength="118" lengthAdjust="spacingAndGlyphs">goodreads</text>
+</svg>
+
+<style>
+  svg.mn-sketch.gr {
+    width: var(--goodreads-mark-width);
+  }
+  .gr text {
+    font-family: var(--font-display);
+    font-size: 27px;
+    fill: color-mix(in srgb, var(--color-sketch) var(--doodle-letter-ink), transparent);
+    stroke: var(--color-sketch);
+    stroke-width: var(--doodle-letter-stroke);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+</style>
