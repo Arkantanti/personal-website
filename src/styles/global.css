@@ -43,6 +43,26 @@ body {
   transition: background var(--dur-slow) var(--ease-out), color var(--dur-slow) var(--ease-out);
 }
 
+/* Background mode (switch in Base.astro → BACKGROUND, or ?bg= in the URL
+   for side-by-side comparison):
+   - blank:     plain page (+ grain), no landscape — current choice
+   - landscape: hand-drawn hills + sky strokes (option B)
+   - notebook:  squared maths-notebook paper, no landscape (option A) */
+:root[data-bg='notebook'] body {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center top;
+}
+:root:not([data-bg='landscape']) .horizon,
+:root:not([data-bg='landscape']) .sky {
+  display: none;
+}
+:root:not([data-bg='landscape']) .site-footer {
+  padding-bottom: var(--space-xl);
+}
+
 ::selection {
   background: color-mix(in srgb, var(--color-accent) 30%, transparent);
 }

@@ -7,6 +7,7 @@ import 'katex/dist/katex.min.css';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { skyLines } from '../utils/sketch';
 
 interface Props {
   title: string;
@@ -15,10 +16,16 @@ interface Props {
 }
 const { title, description = 'Jakub Pieczonka — AI research, projects, writing.', showNav = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const sky = skyLines(1440);
+// Page background: 'blank' (owner's pick 2026-12-09 — plain page, the
+// drawings carry the personality), 'notebook' (A, squared paper) or
+// 'landscape' (B, drawn hills + sky). A and B stay built for now;
+// ?bg=blank|notebook|landscape overrides per visit.
+const BACKGROUND: 'blank' | 'notebook' | 'landscape' = 'blank';
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark" id="top">
+<html lang="en" data-theme="dark" data-bg={BACKGROUND} id="top">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,6 +50,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         if (t === 'light') document.documentElement.dataset.theme = 'light';
       } catch {}
       {
+        const bg = new URLSearchParams(location.search).get('bg');
+        if (bg === 'blank' || bg === 'notebook' || bg === 'landscape') document.documentElement.dataset.bg = bg;
+      }
+      {
         const meta = document.createElement('meta');
         meta.name = 'theme-color';
         meta.content = document.documentElement.dataset.theme === 'light' ? '#f5eee3' : '#181210';
@@ -57,13 +68,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     />
   </head>
   <body>
-    <!-- The sky: companion to the horizon. Soft cloud bands hang from the
-         top edge, same value-step formula as the ridges. Decorative. -->
+    <!-- The sky: companion to the horizon. Since the sketch restyle it is
+         three loose pen strokes hanging near the top edge. Decorative. -->
     <div class="sky" aria-hidden="true">
       <svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMin slice">
-        <path class="sky-1" d="M0,0 H1440 V34 C1330,52 1230,26 1100,42 C980,56 880,24 760,38 C640,52 540,22 420,40 C300,56 200,30 100,44 C60,50 30,42 0,48 Z" />
-        <path class="sky-2" d="M0,0 H1440 V20 C1300,36 1180,14 1040,26 C900,38 800,12 660,24 C520,36 420,14 280,26 C180,34 90,18 0,28 Z" />
-        <path class="sky-3" d="M0,0 H1440 V10 C1280,20 1160,6 1000,14 C840,22 720,6 560,14 C400,22 280,8 140,14 C90,16 40,10 0,14 Z" />
+        {sky.map((d, i) => <path class={`sky-line sky-${i + 1}`} d={d} vector-effect="non-scaling-stroke" />)}
       </svg>
     </div>
     <a class="skip-link mono-label" href="#main">skip to content</a>
@@ -96,9 +105,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     height: clamp(60px, 10vw, 150px);
     display: block;
   }
-  .sky-1 { fill: color-mix(in srgb, var(--color-text) 4%, var(--color-bg)); }
-  .sky-2 { fill: color-mix(in srgb, var(--color-text) 8%, var(--color-bg)); }
-  .sky-3 { fill: color-mix(in srgb, var(--color-text) 12%, var(--color-bg)); }
+  .sky-line {
+    fill: none;
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Nearest the edge = strongest, fading as they hang lower. */
+  .sky-1 { opacity: calc(var(--landscape-ink) * 0.7); }
+  .sky-2 { opacity: calc(var(--landscape-ink) * 0.5); }
+  .sky-3 { opacity: calc(var(--landscape-ink) * 0.3); }
 
   /* Keyboard users' first tab stop; invisible until focused. */
   .skip-link {

@@ -26,6 +26,17 @@
   --scrap-outline-opacity: 0.7;  /* hand-drawn scrap outline strength */
   --tape-strength: 28%;          /* tape = sketch color mixed to transparent */
   --pin-fill-strength: 45%;      /* pushpin head = sketch mixed into surface */
+  --doodle-width: 7.5rem;        /* line-drawing doodles next to notes */
+  --doodle-letter-ink: 45%;      /* hand-lettered titles: fill = sketch ink mixed to transparent */
+  --doodle-letter-stroke: 0.75px; /* ...and their pen outline */
+  --note-icon-ink: 30%;          /* sketched logos in notes: fill strength (overlaps darken) */
+  --ink-out-end: 0.3;            /* 'ran out of ink' note: opacity of the last, faintest letters */
+  /* Hand-drawn horizon + sky: overall ink strength (nearest ridge). */
+  --landscape-ink: 0.5;
+  /* Notebook background (option A): squared maths-notebook grid. */
+  --grid-size: 1.25rem;          /* one square ≈ a 5mm notebook square */
+  --grid-line: color-mix(in srgb, var(--color-text) var(--grid-strength), var(--color-bg));
+  --grid-strength: 5%;
   /* Halo around text that arrows pass behind (letters 'cut' the stroke). */
   --sketch-knockout: 0 0 2px var(--color-bg), 0 0 3px var(--color-bg), 0 0 4px var(--color-bg);
   --sketch-tilt: -4deg;    /* handwritten notes sit slightly askew */
