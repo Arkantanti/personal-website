@@ -621,3 +621,10 @@ owner sign-off: "okay phase over")
     of the drawing (tip at 78% of its height, same x as the start).
   - Knot calmed (owner: "went overboard"): tangle random walk 640 → 510
     steps; everything else unchanged.
+  - Intro wording (owner): "…untangling the knots of AI Safety." ("research"
+    dropped).
+  - Knot smaller (owner: area too large; thread width unchanged): tangle
+    ellipse 36×30 → 25×21 around (146,60), tighter curls (step 1.6, turn
+    ±0.42, stronger steering), 400 steps, seed 4; label moved down to sit
+    just above it. Drawing cropped to its content (viewBox 176×112) and
+    --note-sketch-width 15rem → 12rem, so the figure keeps its size.

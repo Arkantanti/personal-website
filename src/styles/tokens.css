@@ -38,7 +38,7 @@
   --doodle-width: 7.5rem;        /* line-drawing doodles next to notes */
   --doodle-letter-ink: 45%;      /* hand-lettered titles: fill = sketch ink mixed to transparent */
   --doodle-letter-stroke: 0.75px; /* ...and their pen outline */
-  --note-sketch-width: 15rem;     /* drawings used as margin notes (the AI-safety knot) */
+  --note-sketch-width: 12rem;     /* drawings used as margin notes (the AI-safety knot) */
   --knot-halo: 3px;              /* gap where the knot's thread crosses over itself */
   --note-icon-ink: 30%;          /* sketched logos in notes: fill strength (overlaps darken) */
   --ink-out-end: 0.3;            /* 'ran out of ink' note: opacity of the last, faintest letters */
