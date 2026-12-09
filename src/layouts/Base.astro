@@ -53,6 +53,7 @@ const BACKGROUND: 'blank' | 'notebook' | 'landscape' = 'blank';
         const bg = new URLSearchParams(location.search).get('bg');
         if (bg === 'blank' || bg === 'notebook' || bg === 'landscape') document.documentElement.dataset.bg = bg;
       }
+
       {
         const meta = document.createElement('meta');
         meta.name = 'theme-color';

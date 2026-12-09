@@ -2,14 +2,29 @@
 // 404 — quiet, in-voice, one road out. Served automatically by any static
 // host that honors dist/404.html (the preview server does).
 import Base from '../layouts/Base.astro';
+
+// The message runs out of ink (same joke + style as the "page in
+// progress" note on Home): handwritten, full ink at first, then each letter
+// fainter than the last (with a few dry patches), ending in a dry, broken
+// pen stroke. The whole sentence is also in a visually-hidden span.
+const message = 'I ran out of ink to write the page you were looking for';
+const letters = [...message].map((ch, i, all) => {
+  const t = i / (all.length - 1);
+  const fade = Math.max(0, (t - 0.4) / 0.6); // starts fading ~40% in
+  const patch = Math.sin(i * 12.9898 + 9 * 78.233) * 43758.5453;
+  const dry = (patch - Math.floor(patch)) * 0.2 * fade;
+  return { ch, ink: Math.max(0, 1 - fade * fade - dry).toFixed(2) };
+});
 ---
 
 <Base title="404 — Jakub Pieczonka" description="This page does not exist.">
   <section class="lost">
-    <p class="mono-label">status → not found</p>
     <h1 class="lost-title">404</h1>
-    <p class="lost-text">
-      Either you can't type or I broke something. Perhaps both?
+    <p class="lost-text hand">
+      <span class="visually-hidden">{message}</span>
+      <span aria-hidden="true">
+        {letters.map((c) => <span class="lost-letter" style={`--ink:${c.ink}`}>{c.ch}</span>)}<svg class="lost-dry" viewBox="0 0 90 16"><path d="M2 9C10 3 18 14 28 8S46 3 55 10S73 13 88 6" pathLength="100" /></svg>
+      </span>
     </p>
     <p class="mono-label"><a class="lost-link" href="/">back home →</a></p>
   </section>
@@ -25,10 +40,32 @@ import Base from '../layouts/Base.astro';
   .lost-title {
     font-size: var(--step-6);
   }
+  /* The joke: handwritten in sketch ink (color from .hand), a little askew. */
   .lost-text {
     max-width: var(--measure);
     margin: 0;
-    color: var(--color-muted);
+    font-size: var(--step-2);
+    transform: rotate(calc(var(--sketch-tilt) * 0.4));
+    transform-origin: left center;
+  }
+  .lost-letter {
+    opacity: calc(var(--ink-out-end) + (1 - var(--ink-out-end)) * var(--ink));
+  }
+  .lost-dry {
+    width: 3.2em;
+    height: auto;
+    margin-left: var(--space-3xs);
+    vertical-align: middle;
+    overflow: visible;
+    opacity: var(--ink-out-end);
+  }
+  .lost-dry path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 12 1.5 8 2.5 6 4 4 5 2.5 7 1.5 9 1 14 0.5 40;
   }
   .lost-link {
     text-decoration: none;

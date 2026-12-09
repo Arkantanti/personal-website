@@ -12,7 +12,14 @@
   --font-display: 'Young Serif', 'Georgia', serif;
   --display-weight: 400;      /* Young Serif ships one weight */
   --font-serif: 'Source Serif 4', 'Georgia', serif;
-  --font-mono: 'IBM Plex Mono', 'Menlo', monospace;
+  --font-mono: 'IBM Plex Mono', 'Menlo', monospace;  /* code blocks only */
+  /* UI labels (nav, dates, statuses, footer, buttons): small lowercase
+     Source Serif italic (owner, 2026-12-09 font audition) — sits with the
+     handwriting like marginalia in a book; mono had clashed with Caveat. */
+  --font-label: var(--font-serif);
+  --label-size: var(--step--1);
+  --label-tracking: 0.01em;
+  --label-style: italic;
   /* Sketch layer (owner, 2026-12-09): hand-drawn notes + arrows dropped in
      a few places to bring life. Handwriting is the 4th face, used ONLY for
      sketch annotations. */
@@ -26,9 +33,13 @@
   --scrap-outline-opacity: 0.7;  /* hand-drawn scrap outline strength */
   --tape-strength: 28%;          /* tape = sketch color mixed to transparent */
   --pin-fill-strength: 45%;      /* pushpin head = sketch mixed into surface */
+  --spine-ink: 0.6;              /* hand-drawn timeline line strength */
+  --underline-stroke: 2px;       /* hand-drawn underline under page titles */
   --doodle-width: 7.5rem;        /* line-drawing doodles next to notes */
   --doodle-letter-ink: 45%;      /* hand-lettered titles: fill = sketch ink mixed to transparent */
   --doodle-letter-stroke: 0.75px; /* ...and their pen outline */
+  --note-sketch-width: 15rem;     /* drawings used as margin notes (the AI-safety knot) */
+  --knot-halo: 3px;              /* gap where the knot's thread crosses over itself */
   --note-icon-ink: 30%;          /* sketched logos in notes: fill strength (overlaps darken) */
   --ink-out-end: 0.3;            /* 'ran out of ink' note: opacity of the last, faintest letters */
   /* Hand-drawn horizon + sky: overall ink strength (nearest ridge). */

@@ -5,6 +5,8 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProjectEntry from '../../components/ProjectEntry.astro';
+import Spine from '../../components/sketches/Spine.astro';
+import HandUnderline from '../../components/sketches/HandUnderline.astro';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -20,13 +22,15 @@ for (const p of projects) {
 ---
 
 <Base title="Projects — Jakub Pieczonka" description="What Jakub Pieczonka is building.">
-  <h1 class="page-title">projects</h1>
+  <h1 class="page-title"><HandUnderline seed="projects">projects</HandUnderline></h1>
   <p class="page-intro">
     Things I am doing or did. In order of recency.
   </p>
 
-  <div class="timeline">
-    {active.map((p) => <ProjectEntry project={p} Content={rendered.get(p.id)} />)}
+  <div class="timeline" data-spine="3">
+    {active.map((p) => (
+      <ProjectEntry project={p} Content={rendered.get(p.id)} />
+    ))}
   </div>
 
   {
@@ -35,7 +39,7 @@ for (const p of projects) {
         <summary class="mono-label tl-fold-summary">
           all projects ({archived.length})
         </summary>
-        <div class="timeline tl-fold-list">
+        <div class="timeline tl-fold-list" data-spine="5" data-spine-tail="3">
           {archived.map((p) => (
             <ProjectEntry project={p} Content={rendered.get(p.id)} />
           ))}
@@ -43,6 +47,7 @@ for (const p of projects) {
       </details>
     )
   }
+  <Spine />
 </Base>
 
 <style>

@@ -62,6 +62,54 @@ function rehypeExternalLinks() {
   return (tree) => walk(tree);
 }
 
+// Sketch layer in Markdown: a thematic break (---) becomes a short hand-drawn
+// wavy pen line (kept as role="separator"), and every blockquote gets a
+// hand-drawn bracket on its left instead of a ruled border. Seeded, so the
+// strokes are stable across builds.
+function rehypePenMarks() {
+  const r = (i, k) => {
+    const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const f = (n) => n.toFixed(1);
+  const svg = (cls, viewBox, d) => ({
+    type: 'element',
+    tagName: 'svg',
+    properties: { className: [cls], viewBox, preserveAspectRatio: 'none', ariaHidden: 'true' },
+    children: [{ type: 'element', tagName: 'path', properties: { d, vectorEffect: 'non-scaling-stroke' }, children: [] }],
+  });
+  const wave = (s) => {
+    let d = '';
+    for (let k = 0; k <= 16; k++) {
+      const x = k * 6.25;
+      const y = 5 + Math.sin(k * 0.9 + s) * 2.4 + (r(s, k) - 0.5) * 0.8;
+      d += `${k ? ' L' : 'M'} ${f(x)} ${f(y)}`;
+    }
+    return d;
+  };
+  const bracket = (s) =>
+    `M ${f(8 + r(s, 1))} ${f(0.5 + r(s, 2))} C 3 1.5, 2 5, ${f(2.4 + r(s, 3) * 0.6)} 18 L ${f(1.8 + r(s, 4) * 0.8)} 82 C 2 95, 3 98.5, ${f(8 + r(s, 5))} ${f(99.5 - r(s, 6))}`;
+  return (tree) => {
+    let n = 0;
+    const walk = (node) => {
+      if (!node.children) return;
+      node.children = node.children.map((c) => {
+        if (c.tagName === 'hr') {
+          n++;
+          return { type: 'element', tagName: 'div', properties: { className: ['pen-rule'], role: 'separator' }, children: [svg('pen-rule-line', '0 0 100 10', wave(n))] };
+        }
+        if (c.tagName === 'blockquote') {
+          n++;
+          c.children.unshift(svg('quote-bracket', '0 0 10 100', bracket(n)));
+        }
+        walk(c);
+        return c;
+      });
+    };
+    walk(tree);
+  };
+}
+
 export default defineConfig({
   // Canonical origin for sitemap/RSS/OpenGraph URLs. Set to the live
   // Cloudflare Pages URL; swap for a custom domain here when you add one.
@@ -83,6 +131,6 @@ export default defineConfig({
       defaultColor: false,
     },
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeFigureCaptions, rehypeExternalLinks, rehypeKatex],
+    rehypePlugins: [rehypeFigureCaptions, rehypeExternalLinks, rehypePenMarks, rehypeKatex],
   },
 });

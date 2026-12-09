@@ -1,6 +1,10 @@
 ---
-// Contact — a small, mostly-empty page: one sentence, a few mono links.
+// Contact — a small, mostly-empty page: one sentence, a few links, and
+// pen sketches: a paper plane whose dashed flight path loops back to the
+// email; on the right, a laptop showing the GitHub mark and a sketched
+// LinkedIn logo, each level with its link (all hidden on phones).
 import Base from '../../layouts/Base.astro';
+import HandUnderline from '../../components/sketches/HandUnderline.astro';
 import { externalAttrs } from '../../utils/links';
 
 const channels = [
@@ -15,7 +19,7 @@ const channels = [
 ---
 
 <Base title="Contact — Jakub Pieczonka" description="How to reach Jakub Pieczonka.">
-  <h1 class="page-title">contact</h1>
+  <h1 class="page-title"><HandUnderline seed="contact">contact</HandUnderline></h1>
   <p class="page-intro">
     You've come this far, least I can do is reply. I'd love to talk. About anything.
   </p>
@@ -25,7 +29,39 @@ const channels = [
       channels.map((c) => (
         <li class="channel">
           <span class="channel-label mono-label">{c.label}</span>
-          <a class="channel-link" href={c.href} {...externalAttrs(c.href)}>{c.value}</a>
+          <span class="channel-value">
+            <a class="channel-link" href={c.href} {...externalAttrs(c.href)}>{c.value}</a>
+            {c.label === 'email' && (
+              <svg class="plane" viewBox="0 0 170 80" aria-hidden="true">
+                <path class="plane-path" d="M3 70 C 28 74, 48 56, 66 58 C 88 61, 96 40, 84 33 C 71 26, 66 48, 88 50 C 112 52, 126 30, 146 20" />
+                <path class="plane-body" d="M140 23 L167 5 L154 30 L149 21 Z" />
+                <path class="plane-fold" d="M149 21 L167 5 M154 30 L147 26" />
+              </svg>
+            )}
+          </span>
+          <span class="channel-doodle" aria-hidden="true">
+            {c.label === 'github' && (
+              <svg class="doodle-svg doodle-laptop" viewBox="0 0 120 76">
+                {/* screen + bezel */}
+                <path class="ink-fill" d="M22.5 5.5 C 45 4.6, 75 4.4, 97.6 5 C 98.6 20, 98.8 38, 98.4 52.6 C 72 53.4, 46 53.2, 21.6 53.4 C 21.2 38, 21.4 20, 22.5 5.5 Z" />
+                <path d="M27.4 10.2 C 50 9.4, 72 9.3, 93.2 9.8 L 93.6 48.4 C 72 48.8, 50 48.7, 26.8 48.9 Z" />
+                {/* base, with keyboard hint + trackpad */}
+                <path class="ink-fill" d="M21.4 53.6 L 98.6 52.8 L 113.2 65.4 C 114.6 67.4, 113.8 69.6, 110.8 69.6 C 78 70.2, 42 70.4, 9.4 70.2 C 6.2 70.2, 5.4 68, 6.8 66.2 Z" />
+                <path d="M26 57.6 L 94 57 M 23.4 60.6 L 97 60 M 51 65.6 L 69.6 65.4" />
+                {/* the GitHub mark: a circle with the cat inside */}
+                <path d="M60.2 15.6 C 68.6 15.2, 74.4 21.4, 74.2 29.2 C 74 37, 68 42.8, 60 42.6 C 52.2 42.4, 46.2 36.6, 46.4 28.8 C 46.6 21.2, 52.4 15.4, 61.8 15.8" />
+                <path d="M55.8 41.4 L 55.6 37.2 C 51.8 36.6, 50.4 33.2, 50.6 29.6 C 50.8 27.6, 51.4 26.2, 52.4 25.2 L 52.2 21.4 L 55.8 23.2 C 58.6 22.4, 62 22.4, 64.8 23.2 L 68.4 21.4 L 68.2 25.2 C 69.2 26.2, 69.8 27.6, 69.8 29.6 C 69.8 33.4, 68.6 36.6, 64.6 37.2 L 64.6 41.4" />
+                <path d="M55.6 38.8 C 53.4 39.2, 51.8 38.2, 50.6 36.4" />
+              </svg>
+            )}
+            {c.label === 'linkedin' && (
+              <svg class="doodle-svg doodle-linkedin" viewBox="0 0 40 40">
+                <path class="ink-fill" d="M8.6 4.2 C 18 3.6, 26 3.6, 31.6 4.4 C 35.2 4.8, 36.4 7, 36.4 10.8 C 36.6 18, 36.4 25, 36 31 C 35.8 34.4, 33.8 36, 30.4 36 C 22 36.4, 15 36.4, 9.2 36.2 C 5.8 36, 4.2 34.4, 4.2 30.8 C 4 23, 4.2 15, 4.6 9 C 4.8 5.8, 6.2 4.4, 9.8 4.2" />
+                <path d="M11.6 10.4 C 13.2 10.2, 14 11.6, 13.4 12.8 C 12.8 14, 10.8 13.8, 10.6 12.4 C 10.4 11.4, 11.4 10.6, 12.6 10.8" />
+                <path d="M12.2 17.2 L 12 29.4 M 18.8 29.4 L 19 17.4 M 19 21.6 C 20.4 18.2, 24.2 16.8, 26.8 18 C 28.6 18.8, 29.2 20.6, 29.2 23 L 29.4 29.4" />
+              </svg>
+            )}
+          </span>
         </li>
       ))
     }
@@ -51,22 +87,92 @@ const channels = [
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-l);
+    gap: var(--space-xl);
   }
+  /* label | link | sketch. The link column has a fixed minimum so the
+     sketches on the right line up in one column. */
   .channel {
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
+    grid-template-columns: 7.5rem minmax(max-content, 17rem) 1fr;
     gap: var(--space-m);
     align-items: baseline;
+  }
+  .channel-doodle {
+    position: relative;
+    align-self: center;
+    height: 1px;
+  }
+  .doodle-svg {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: auto;
+    overflow: visible;
+    translate: 0 -50%;
+    rotate: calc(var(--sketch-tilt) * -0.5);
+  }
+  .doodle-laptop {
+    width: 6.5rem;
+  }
+  .doodle-linkedin {
+    width: 2.6rem;
+    rotate: calc(var(--sketch-tilt) * 0.6);
+  }
+  .doodle-svg path {
+    fill: none;
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* Lightly inked shapes, like the sketched Letterboxd dots on Home. */
+  .doodle-svg .ink-fill {
+    fill: color-mix(in srgb, var(--color-sketch) var(--note-icon-ink), transparent);
   }
   .channel-label {
     text-align: right;
   }
-  .channel-link {
+  .channel-value {
+    position: relative;
     justify-self: start;
+  }
+  .channel-link {
     font-size: var(--step-0);
   }
+  /* Paper plane taking off from the end of the email address. */
+  .plane {
+    position: absolute;
+    left: calc(100% + var(--space-2xs));
+    bottom: 0.1em;
+    width: 12rem;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .plane path {
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .plane-path {
+    fill: none;
+    stroke-dasharray: 5 5;
+    stroke-opacity: 0.75;
+  }
+  .plane-body {
+    fill: var(--color-bg);
+  }
+  .plane-fold {
+    fill: none;
+  }
   @media (max-width: 40rem) {
+    .plane,
+    .channel-doodle {
+      display: none;
+    }
     .channel {
       grid-template-columns: 1fr;
       gap: var(--space-3xs);

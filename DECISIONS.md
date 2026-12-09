@@ -505,3 +505,119 @@ owner sign-off: "okay phase over")
     opposite the photo, so it's seen on arrival. ≤48rem it drops onto its
     own line under the hello, still right-aligned (the hello note has
     flex-basis 0 so only the aside wraps).
+- **Font audition (2026-12-09, open).** Owner: the theme is incoherent —
+  4 faces, and Caveat clashes with IBM Plex Mono. New token role
+  --font-label (+ --label-size/-tracking/-style) splits UI labels from
+  code (--font-mono stays for code). Temporary switch: ?hand=caveat|
+  architect|shantell|patrick and ?label=mono|serif (session-persisted).
+  Claude's recommendation: keep Caveat, set labels in Source Serif 4
+  italic → visible faces = Young Serif + Source Serif + Caveat; Plex Mono
+  only inside code blocks. Awaiting owner pick.
+  - **DECIDED (owner: "I like your recommendation. keep it"):** labels are
+    Source Serif 4 italic (--font-label: var(--font-serif), --label-size
+    step--1, --label-tracking 0.01em, --label-style italic); Caveat stays.
+    Audition switch, trial fonts (Architects Daughter, Shantell Sans,
+    Patrick Hand) and --hand-adjust removed. Plex Mono = code only.
+- **Inner pages brought into the sketch style (owner: "1A and everything
+  you proposed for small pages", no changes to existing text).**
+  - Spine 1A: hand-drawn timeline line on /projects, /blog and the /now
+    archive (src/scripts/spine.ts via components/sketches/Spine.astro).
+    Client-drawn from the real entry heights; seeded wobble + pen lifts;
+    nodes are pen loops (gold-filled = featured project / viewed /now
+    snapshot, open gold = blog post, muted = archived); "now" + arrowhead
+    above the newest entry; below the last entry the ink runs out (dry,
+    fading dashes). Old CSS dots remain as invisible anchors; rail
+    borders removed. Token --spine-ink (0.6).
+  - Page titles (projects, blog, /now, contact) get a hand-drawn
+    underline (components/sketches/HandUnderline.astro, --underline-stroke).
+  - Nav: the current page is circled with a pen loop (text back to
+    --color-text instead of gold).
+  - /projects: handwritten "what I'm on now" + arrow after the ongoing
+    project's title.
+  - /blog: handwritten "~N min read" under each date (220 wpm).
+  - Posts: "---" becomes a short wavy pen line (role=separator) and
+    blockquotes get a hand-drawn bracket instead of the gold rule
+    (rehypePenMarks in astro.config.mjs; applies to all Markdown);
+    every post ends with a handwritten "— Kuba".
+  - /now: list bullets are hand-drawn dashes (.hand-dashes, mask SVGs);
+    "updated N days ago" is a boxed, askew handwritten stamp; the archive
+    is a taped paper scrap (components/sketches/Scrap.astro) with its own
+    small spine. roughRect moved to src/utils/sketch.ts (shared).
+  - /contact: line-drawn paper plane taking off from the email address on
+    a dashed, looping flight path (hidden ≤40rem).
+  - 404: text unchanged; the "404" runs out of ink (digits fade, dry
+    pen stroke after).
+  - Owner follow-ups (same day): removed the "what I'm on now" note on
+    /projects and the reading-time estimates on /blog; dates on /projects
+    (incl. milestones) and /blog are now handwritten (Caveat, step-1,
+    askew, one line). Past /now pages show just the date ("snapshot from"
+    dropped; the "current →" link stays). /contact: sketched laptop with
+    the GitHub mark on screen (github row) and a sketched LinkedIn logo
+    (linkedin row), lightly inked, in a right-hand column level with their
+    links (link column min 17rem so they align); rows spaced xl; hidden
+    ≤40rem like the plane.
+  - More owner follow-ups: the "now" label + arrowhead on the spines are
+    removed (code too). Nav loop: starts/overshoots at the top and the
+    circled link gets 0.5em side margin, so the loop never crosses its
+    own letters or the neighbours. /projects status: the "status → …"
+    line is replaced by a hand-drawn boxed label after the title (Caveat,
+    askew; gold while ongoing, muted otherwise; "status:" kept for screen
+    readers) — fewer lines per entry. Trial, owner to confirm.
+  - Status label is now OBLIGATORY on every project (owner): schema
+    `status: z.string().trim().min(1).default('finished')` in
+    src/content.config.ts — omit it and the project shows "finished";
+    an empty value fails the build. Boxed label confirmed.
+- **404 rewritten (owner, 2026-12-09):** "status → not found" line deleted;
+  the old sentence is replaced by the ran-out-of-ink joke — handwritten
+  "I ran out of ink to write the page you were looking for", fading
+  letter by letter from ~40% in, ending in a dry pen stroke (screen
+  readers get the plain sentence). The "404" itself is solid again (one
+  fading element is enough). Home's "page in progress" note stays.
+  - Nav loop clearance fix #2 (owner: still touched "projects"): loop box
+    enlarged (inset -0.4em/-0.85em/-0.45em), circled link margin 0.65em,
+    loop radius wobbles mostly outward — clears descenders (p, j) and
+    neighbours.
+- **Home trims + knot sketch (owner, 2026-12-09).**
+  - "page in progress. I ran out of ink" removed from Home (lives only on
+    the 404 now; --ink-out-end still used there).
+  - Margin notes for "I'm doing" (/now) and "what I'm thinking" (the blog)
+    removed; the links stay.
+  - "my projects" note above "untangling the knots" replaced by a
+    drawing: me as a stick figure (left) pulling a wavy thread out of a
+    tangled knot labelled "AI safety" (right). Knot = trefoil traced ~2.2×
+    while turning/breathing + a loose end (built in index.astro). New note
+    mode data-note-sketch: the note is only the <template> drawing, no
+    text and no arrow, centered above its phrase. Token
+    --note-sketch-width (13rem). The hello→intro band is taller (3xl+l)
+    at ≥80rem, where notes show.
+  - Knot sketch v2 (owner: more detail, figure with volume, much more
+    tangled but still thread-like): components/sketches/AiSafetyKnot.astro,
+    GENERATED by scratchpad knot tools (sketch.py → gen.py). Figure is
+    outlined (head with hair + face, lightly inked jacket and hands,
+    two-line arms and legs, filled shoes, shading strokes, ground line),
+    leaning back ~9° pulling a taut thread. Tangle = seeded random walk
+    (~640 steps, wandering turn rate, steered into an ellipse) + loose
+    end; drawn in short pieces over page-colored halos (--knot-halo 3px)
+    so crossings read over/under like real thread. --note-sketch-width
+    15rem; drawing-only notes above the text now sit just clear of it
+    (bottom 0.6rem above the intro), rising into the empty right side of
+    the hello row; hello→intro band back to 3xl at ≥80rem.
+- **Footer: "back to top ↑" removed everywhere (owner).** Only the name
+  remains.
+  - Knot sketch tweak (owner: "perfect!"): knot moved ~12 units down
+    (center y 60 in the 220×112 viewBox), the taut thread now slopes
+    gently down into it, and the "AI safety" label sits ABOVE the knot.
+    Figure unchanged.
+  - Knot sketch ↔ link (owner: unclear what it refers to): a short pen
+    arrow now curves from "untangling the knots" up to the bottom of the
+    knot (drawing-only notes get their own arrow branch: tip at 68%
+    across / 84% down the drawing). Drawing lifted to 1.4rem above the
+    intro to leave room for the arrow.
+  - Knot arrow now arrives pointing UP into the knot (owner: it pointed
+    right); the curve leaves the link upward and its last control point
+    sits right under the tip.
+  - Knot arrow v3 (owner): short and almost straight — leaves the middle
+    of the link, goes straight up (slight bow) and points at the middle
+    of the drawing (tip at 78% of its height, same x as the start).
+  - Knot calmed (owner: "went overboard"): tangle random walk 640 → 510
+    steps; everything else unchanged.

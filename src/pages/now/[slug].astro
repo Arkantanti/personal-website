@@ -3,6 +3,9 @@
 // timestamped, with a pointer back to the present.
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Spine from '../../components/sketches/Spine.astro';
+import Scrap from '../../components/sketches/Scrap.astro';
+import HandUnderline from '../../components/sketches/HandUnderline.astro';
 
 export async function getStaticPaths() {
   const entries = (await getCollection('now')).sort(
@@ -35,9 +38,9 @@ const base = import.meta.env.BASE_URL;
 >
   <div class:list={['now-layout', { 'has-sidebar': archive.length > 0 }]}>
     <article class="now-main now-past">
-      <h1 class="page-title">/now</h1>
+      <h1 class="page-title"><HandUnderline seed="/now">/now</HandUnderline></h1>
       <p class="now-meta mono-label">
-        snapshot from {fmtLong(entry.data.date)}
+        {fmtLong(entry.data.date)}
         {!isCurrent && (
           <>
             {' · '}
@@ -46,7 +49,7 @@ const base = import.meta.env.BASE_URL;
         )}
       </p>
       {entry.data.placeholder && <p class="mono-label ph">[placeholder entry — never ships]</p>}
-      <div class="prose now-prose">
+      <div class="prose now-prose hand-dashes">
         <Content />
       </div>
       {entry.data.signoff && <p class="now-signoff">— {entry.data.signoff}</p>}
@@ -55,13 +58,14 @@ const base = import.meta.env.BASE_URL;
     {
       archive.length > 0 && (
         <aside class="now-sidebar">
+          <Scrap seed={17}>
           <h2 class="mono-label sidebar-title">archive</h2>
-          <ul class="sidebar-list">
+          <ul class="sidebar-list" data-spine="7" data-spine-r="3.5" data-spine-tail="1.5">
             {archive.map((e) => {
               const active = e.id === entry.id;
               return (
                 <li class:list={['sidebar-item', { 'is-active': active }]}>
-                  <span class="sidebar-node" aria-hidden="true" />
+                  <span class="sidebar-node" data-spine-node={active ? 'filled' : 'muted'} aria-hidden="true" />
                   {active ? (
                     <span class="mono-label sidebar-link is-current" aria-current="page">
                       {fmtLong(e.data.date)}
@@ -75,10 +79,12 @@ const base = import.meta.env.BASE_URL;
               );
             })}
           </ul>
+          </Scrap>
         </aside>
       )
     }
   </div>
+  <Spine />
 </Base>
 
 <style>
@@ -134,19 +140,17 @@ const base = import.meta.env.BASE_URL;
     color: var(--color-muted);
   }
 
+  /* The archive is a pinned paper scrap (like the Home tiles) with its own
+     small hand-drawn spine. */
   .now-sidebar {
-    border-left: 1px solid var(--color-border);
-    padding-left: var(--space-m);
+    align-self: start;
   }
   @media (max-width: 47.999rem) {
-    .now-sidebar {
-      border-left: none;
-      border-top: 1px solid var(--color-border);
-      padding-left: 0;
-      padding-top: var(--space-m);
-    }
     .sidebar-node {
       display: none;
+    }
+    .sidebar-list {
+      padding-left: 0;
     }
   }
   .sidebar-title {
@@ -155,7 +159,7 @@ const base = import.meta.env.BASE_URL;
   .sidebar-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0 var(--space-m);
     display: flex;
     flex-direction: column;
     gap: var(--space-m);

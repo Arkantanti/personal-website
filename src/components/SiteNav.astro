@@ -1,7 +1,9 @@
 ---
-// Quiet one-line mono nav for inner pages. Home has no nav bar — the
+// Quiet one-line label nav for inner pages. Home has no nav bar — the
 // tile board IS the navigation there (Home shows only the theme toggle).
+// The current page is circled with a loose hand-drawn pen loop.
 import ThemeToggle from './ThemeToggle.astro';
+import { handLoop, seedOf } from '../utils/sketch';
 
 const current = Astro.url.pathname;
 const links = [
@@ -24,6 +26,11 @@ const isCurrent = (href: string) => current.startsWith(href) && href !== '/resum
         aria-current={isCurrent(l.href) ? 'page' : undefined}
       >
         {l.label}
+        {isCurrent(l.href) && (
+          <svg class="nav-loop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d={handLoop(seedOf(l.label))} />
+          </svg>
+        )}
       </a>
     ))}
     <ThemeToggle />
@@ -56,13 +63,35 @@ const isCurrent = (href: string) => current.startsWith(href) && href !== '/resum
     flex-wrap: wrap;
   }
   .nav-link {
+    position: relative;
     text-decoration: none;
     transition: color var(--dur-fast) var(--ease-out);
   }
   .nav-link:hover {
     color: var(--color-text);
   }
+  /* The circled link makes room for its loop so it never touches the
+     neighbouring links. */
   .nav-link.current {
-    color: var(--color-accent);
+    color: var(--color-text);
+    margin-inline: 0.65em;
+  }
+  /* Generous box: an ellipse narrows toward its top and bottom, so it must
+     be well clear of the word's corners and descenders (p, j). */
+  .nav-loop {
+    position: absolute;
+    inset: -0.4em -0.85em -0.45em;
+    width: calc(100% + 1.7em);
+    height: calc(100% + 0.85em);
+    overflow: visible;
+    pointer-events: none;
+    transform: rotate(calc(var(--sketch-tilt) * -0.5));
+  }
+  .nav-loop path {
+    fill: none;
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
   }
 </style>

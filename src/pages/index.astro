@@ -7,6 +7,8 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import LifeIsBeautiful from '../components/sketches/LifeIsBeautiful.astro';
 import portrait from '../assets/portrait.jpeg';
+import { roughRect } from '../utils/sketch';
+import AiSafetyKnot from '../components/sketches/AiSafetyKnot.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -31,57 +33,6 @@ const nowBullets = (currentNow?.body ?? '')
   .map((l) => l.replace(/^\s*-\s+/, ''));
 // Prefer a bullet without a link (linked ones usually repeat a project).
 const nowLine = nowBullets.find((b) => !b.includes('](')) ?? nowBullets[0];
-
-// "I ran out of ink" annotation under the tiles: each letter a little
-// fainter than the last (with a few dry patches), as if the pen is dying.
-// The ink strength is a 0..1 factor on the letter's opacity; the floor
-// comes from the --ink-out-end token.
-const inkOut = [...'I ran out of ink'].map((ch, i, all) => {
-  const t = i / (all.length - 1);
-  const patch = Math.sin(i * 12.9898 + 4 * 78.233) * 43758.5453;
-  const dry = (patch - Math.floor(patch)) * 0.18 * t; // random dry spots, worse toward the end
-  return { ch, ink: Math.max(0, 1 - t * t - dry).toFixed(2) };
-});
-
-// Hand-drawn scrap outline: a wobbly quadrilateral in a 0–100 box
-// (stretched to the tile; stroke stays crisp via non-scaling-stroke).
-// Seeded, so every build draws the same shapes.
-function roughRect(seed: number) {
-  const r = (k: number) => {
-    const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453;
-    return x - Math.floor(x) - 0.5; // −0.5…0.5
-  };
-  const j = 1.6; // corner jitter (box units)
-  const c = [
-    [r(1) * j, r(2) * j],
-    [100 + r(3) * j, r(4) * j],
-    [100 + r(5) * j, 100 + r(6) * j],
-    [r(7) * j, 100 + r(8) * j],
-  ];
-  // Two bumps per edge. The box is stretched far more horizontally than
-  // vertically, so horizontal edges need more (y) jitter to wobble visibly.
-  const f = (n: number) => n.toFixed(2);
-  let d = `M ${f(c[0][0])} ${f(c[0][1])}`;
-  for (let i = 0; i < 4; i++) {
-    const a = c[i];
-    const b = c[(i + 1) % 4];
-    const horiz = i % 2 === 0;
-    const jx = horiz ? 1.2 : 1.6;
-    const jy = horiz ? 5 : 1.2;
-    const at = (t: number, k: number) => [
-      a[0] + (b[0] - a[0]) * t + r(k) * jx,
-      a[1] + (b[1] - a[1]) * t + r(k + 1) * jy,
-    ];
-    const m1 = at(0.3, 10 + i * 4);
-    const m2 = at(0.7, 12 + i * 4);
-    const e = at(0.5, 30 + i * 2);
-    d += ` Q ${f(m1[0])} ${f(m1[1])}, ${f(e[0])} ${f(e[1])}`;
-    d += ` Q ${f(m2[0])} ${f(m2[1])}, ${f(b[0])} ${f(b[1])}`;
-  }
-  // Overshoot past the start, like a pen that didn't quite stop.
-  d += ` L ${f(c[0][0] + 6 + r(20) * 3)} ${f(c[0][1] + r(21) * 2)}`;
-  return d;
-}
 
 // The scraps: placement (desktop 12-col grid), tilt multiplier, nudge,
 // one drawn extra each on at most two of them.
@@ -113,18 +64,6 @@ const tiles = [
       </svg>
       <p class="hello-hand hand">This is Kuba <span class="hello-me">(me)</span></p>
     </div>
-    <!-- Handwritten aside, top right (seen on arrival): the pen runs dry
-         mid-sentence (letters fade one by one, then a scratchy dry stroke). -->
-    <p class="ink-out hand">
-      page in progress.
-      <span class="visually-hidden">I ran out of ink</span>
-      <span class="ink-out-line" aria-hidden="true">
-        {inkOut.map((c) => <span style={`--ink:${c.ink}`}>{c.ch}</span>)}
-        <svg class="ink-dry" viewBox="0 0 90 16">
-          <path d="M2 9C10 3 18 14 28 8S46 3 55 10S73 13 88 6" pathLength="100" />
-        </svg>
-      </span>
-    </p>
   </section>
 
   <!-- Margin notes: every link with data-note gets a hand-drawn arrow
@@ -138,8 +77,8 @@ const tiles = [
        the margins are too narrow. -->
   <section class="about" aria-label="About" data-margin-notes>
     <p class="about-bio">
-      I dabble in maths and CS, currently doing a bachelor's in the latter. Presently <a href="/projects" data-note="my projects" data-note-at="above" data-note-dx="-7">untangling the knots</a> of AI Safety research.
-      I like learning things and I like trying things. This site is a shadow of what <a href="/now" data-note="/now" data-note-at="right" data-note-from="top">I'm doing</a> and <a href="/blog" data-note="the blog" data-note-at="right" data-note-from="bottom">what I'm thinking</a>.
+      I dabble in maths and CS, currently doing a bachelor's in the latter. Presently <a href="/projects" data-note="ai-safety" data-note-sketch data-note-at="above" data-note-dx="0">untangling the knots</a> of AI Safety research.
+      I like learning things and I like trying things. This site is a shadow of what <a href="/now">I'm doing</a> and <a href="/blog">what I'm thinking</a>.
     </p>
     <p class="about-bio">
       I used to compete in olympiad mathematics, and occasionally I still share what I know at preparation camps with prodigies who are still
@@ -158,6 +97,10 @@ const tiles = [
     <!-- Hand-drawn icons for margin notes: the script prepends the one whose
          data-note-icon matches the note's name. Letterboxd = its three
          overlapping dots, sketched in pen (ink only, no brand colors). -->
+    <!-- data-note-sketch: the note is ONLY the drawing (no text). -->
+    <template data-note-icon="ai-safety">
+      <AiSafetyKnot />
+    </template>
     <template data-note-icon="letterboxd">
       <svg class="mn-icon" viewBox="0 0 48 20" aria-hidden="true">
         <path d="M13.3 3.5C13.9 4.1 16.5 5.3 17.2 6.7C17.9 8 17.7 10.1 17.3 11.6C16.9 13.1 16 14.7 14.8 15.7C13.6 16.7 11.7 17.3 10.1 17.4C8.6 17.4 6.6 16.9 5.3 16C4 15.1 3.1 13.4 2.6 11.9C2.2 10.4 2.1 8.3 2.7 6.9C3.3 5.5 4.9 4.1 6.3 3.4C7.8 2.8 9.7 2.7 11.2 3C12.7 3.3 14.7 4.9 15.4 5.3" />
@@ -254,9 +197,10 @@ const tiles = [
       const note = document.createElement('p');
       note.className = `mn-note hand mn-${spot}`;
       note.setAttribute('aria-hidden', 'true');
-      note.textContent = a.dataset.note!;
+      const sketchOnly = a.dataset.noteSketch !== undefined; // note = drawing only
+      note.textContent = sketchOnly ? '' : a.dataset.note!;
       const icon = section.querySelector<HTMLTemplateElement>(`template[data-note-icon="${a.dataset.note}"]`);
-      if (icon) note.prepend(icon.content.cloneNode(true), ' ');
+      if (icon) note.prepend(icon.content.cloneNode(true), sketchOnly ? '' : ' ');
       note.style.setProperty('--mn-k', (0.4 + rnd(i, 1) * 1.2 * (i % 2 ? -1 : 1)).toFixed(2));
       section.append(note);
       const { width: w, height: h } = note.getBoundingClientRect();
@@ -272,6 +216,9 @@ const tiles = [
         const dx = a.dataset.noteDx ? parseFloat(a.dataset.noteDx) * rem : (rnd(i, 2) - 0.5) * 6 * rem;
         x = cx + dx - w / 2;
         y = (spot === 'above' ? aboveC : belowC) - h / 2;
+        // A drawing above the text stands just clear of it (it may rise
+        // into the empty right side of the hello row).
+        if (sketchOnly && spot === 'above') y = -h - 1.4 * rem;
       }
       return { a, r, spot, margin, up, note, x, y, w, h };
     });
@@ -342,14 +289,28 @@ const tiles = [
 
       const linkL = r.left - box.left;
       const linkR = r.right - box.left;
-      const sx = linkL + (linkR - linkL) * (0.35 + rnd(i, 3) * 0.3);
+      const sketch = a.dataset.noteSketch !== undefined;
+      // A drawing note is centered over its phrase: leave from the middle.
+      const sx = sketch
+        ? Math.min(Math.max(x + w / 2, linkL + 4), linkR - 4)
+        : linkL + (linkR - linkL) * (0.35 + rnd(i, 3) * 0.3);
       const sy = up ? r.top - box.top - 2 : r.bottom - box.top + 3;
       const v = up ? -1 : 1;
       const ncx = x + w / 2;
       const ncy = y + h / 2;
       let tx: number, ty: number, c1x: number, c1y: number, c2x: number, c2y: number;
 
-      if (margin) {
+      if (sketch) {
+        // Drawing-only note: a short arrow straight up from the phrase to
+        // the middle of the drawing, with only a slight bow.
+        tx = sx;
+        ty = y + h * 0.78;
+        const dy = Math.abs(ty - sy);
+        c1x = sx + 0.4 * rem;
+        c1y = sy - dy * 0.35;
+        c2x = tx + 0.4 * rem;
+        c2y = ty + dy * 0.35;
+      } else if (margin) {
         // Leave vertically, bow outward, land horizontally on the note.
         const dir = spot === 'right' ? 1 : -1;
         tx = spot === 'right' ? x - 0.35 * rem : x + w + 0.35 * rem;
@@ -412,6 +373,12 @@ const tiles = [
     /* Room for above-notes between the hello and the intro. */
     margin-bottom: var(--space-2xl);
   }
+  /* Where the notes show (≥80rem), the band also holds the knot sketch. */
+  @media (min-width: 80rem) {
+    .hello {
+      margin-bottom: var(--space-3xl);
+    }
+  }
   .portrait {
     flex: none;
     width: var(--portrait-size);
@@ -423,7 +390,6 @@ const tiles = [
   /* Note column: arrow on the left (pointing back at the photo), the
      handwritten line to its right, the real name underneath in mono. */
   .hello-note {
-    /* Basis 0: never wraps away from the photo; only the ink-out aside does. */
     flex: 1 1 0;
     min-width: 0;
     display: grid;
@@ -495,6 +461,13 @@ const tiles = [
     vertical-align: -0.15em;
     overflow: visible;
   }
+  /* A drawing used as a whole note (data-note-sketch). */
+  .about :global(.mn-sketch) {
+    display: block;
+    width: var(--note-sketch-width);
+    height: auto;
+    overflow: visible;
+  }
   .about :global(.mn-icon path) {
     fill: color-mix(in srgb, var(--color-sketch) var(--note-icon-ink), transparent);
     stroke: var(--color-sketch);
@@ -538,49 +511,6 @@ const tiles = [
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--space-m);
     padding-block: var(--space-s);
-  }
-  /* Aside in the hello row's top-right corner, slightly askew. On narrow
-     screens the row wraps and it drops below, still right-aligned. */
-  .ink-out {
-    align-self: flex-start;
-    margin: 0 0 0 auto;
-    width: fit-content;
-    text-align: right;
-    font-size: var(--step-1);
-    color: var(--color-sketch);
-    transform: rotate(calc(var(--sketch-tilt) * 0.5));
-    transform-origin: right center;
-  }
-  @media (max-width: 48rem) {
-    .ink-out {
-      flex-basis: 100%;
-      margin-top: var(--space-s);
-    }
-  }
-  .ink-out-line {
-    display: block;
-    white-space: nowrap;
-  }
-  /* Each letter: full ink → --ink-out-end (set per letter as --ink). */
-  .ink-out-line > span {
-    opacity: calc(var(--ink-out-end) + (1 - var(--ink-out-end)) * var(--ink));
-  }
-  /* The pen scratching on with no ink left: broken, faint stroke. */
-  .ink-dry {
-    width: 3.2em;
-    height: auto;
-    margin-left: var(--space-3xs);
-    vertical-align: middle;
-    overflow: visible;
-    opacity: var(--ink-out-end);
-  }
-  .ink-dry path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: var(--sketch-stroke-thin);
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 12 1.5 8 2.5 6 4 4 5 2.5 7 1.5 9 1 14 0.5 40;
   }
   .tile {
     --k: 0;

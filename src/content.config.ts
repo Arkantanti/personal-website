@@ -23,9 +23,9 @@ const projects = defineCollection({
     title: z.string(),
     period: z.string(), // shown on the rail, e.g. "2026–now"
     date: z.coerce.date(), // sort key (start of project)
-    // Optional distilled state line — use only when it says something the
-    // dates/description don't (e.g. "writeup pending", "seeking collaborators").
-    status: z.string().optional(),
+    // Every project shows a status label (owner, 2026-12-09); leave it out
+    // of the frontmatter and it is "finished". "ongoing" renders in gold.
+    status: z.string().trim().min(1).default('finished'),
     milestones: z
       .array(z.object({ period: z.string(), title: z.string() }))
       .default([]),

@@ -106,9 +106,10 @@ a:focus-visible {
 
 /* Machinery text: small letterspaced lowercase mono. */
 .mono-label {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: var(--tracking-mono);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-style: var(--label-style);
+  letter-spacing: var(--label-tracking);
   text-transform: lowercase;
   color: var(--color-muted);
 }
@@ -145,6 +146,44 @@ a:focus-visible {
   stroke-linejoin: round;
 }
 
+/* Hand-drawn timeline spines (drawn by src/scripts/spine.ts). The old
+   CSS dots stay in the DOM only as invisible position anchors. */
+[data-spine-node] {
+  visibility: hidden;
+}
+.spine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.spine-line {
+  fill: none;
+  stroke: var(--color-sketch);
+  stroke-opacity: var(--spine-ink);
+  stroke-width: var(--sketch-stroke-thin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spine-node {
+  stroke: none;
+  fill: var(--color-bg);
+}
+.spine-node.spine-filled {
+  fill: var(--color-accent);
+}
+.spine-loop {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--sketch-stroke-thin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.spine-loop.spine-muted {
+  stroke: var(--color-muted);
+}
 /* Rendered Markdown gets the site's own typography (Phase 0 requirement:
    posts are styled, never browser-default). Used by blog posts, project
    case studies and /now entries. */
@@ -165,11 +204,20 @@ a:focus-visible {
   margin: var(--space-l) 0 var(--space-s);
 }
 .prose blockquote {
+  position: relative;
   margin: var(--space-l) 0;
   padding: var(--space-2xs) var(--space-m);
-  border-left: 2px solid var(--color-accent);
   color: var(--color-muted);
   font-style: italic;
+}
+/* Hand-drawn bracket (inserted by rehypePenMarks in astro.config.mjs). */
+.prose .quote-bracket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.6rem;
+  height: 100%;
+  overflow: visible;
 }
 .prose blockquote p {
   margin: 0;
@@ -184,6 +232,38 @@ a:focus-visible {
 }
 .prose li::marker {
   color: var(--color-muted);
+}
+/* Hand-drawn dash bullets (lists in /now): three slightly different pen
+   dashes, cycled, drawn with the sketch ink via a mask. */
+.hand-dashes ul {
+  list-style: none;
+}
+.hand-dashes ul > li {
+  position: relative;
+}
+.hand-dashes ul > li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-m));
+  top: 0.62em;
+  width: 0.85em;
+  height: 0.4em;
+  background: var(--color-sketch);
+  -webkit-mask: var(--dash-1) center / contain no-repeat;
+  mask: var(--dash-1) center / contain no-repeat;
+}
+.hand-dashes ul > li:nth-child(3n + 2)::before {
+  -webkit-mask-image: var(--dash-2);
+  mask-image: var(--dash-2);
+}
+.hand-dashes ul > li:nth-child(3n)::before {
+  -webkit-mask-image: var(--dash-3);
+  mask-image: var(--dash-3);
+}
+:root {
+  --dash-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M1.5 5.2C6 3.6 11 4.6 18.5 3.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --dash-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M1.5 3.8C7 5.4 12 3.2 18.5 4.6' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --dash-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M2 4.6C5 3.8 9 4.2 13 4.2S17 3.4 18.5 3' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .prose code {
   font-family: var(--font-mono);
@@ -235,10 +315,11 @@ a:focus-visible {
   line-height: var(--leading-snug);
 }
 .prose th {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-style: var(--label-style);
   font-weight: 500;
-  letter-spacing: var(--tracking-mono);
+  letter-spacing: var(--label-tracking);
   text-transform: lowercase;
   color: var(--color-muted);
   text-align: left;
@@ -283,6 +364,25 @@ a:focus-visible {
   border-top: 1px solid var(--color-border);
   margin: var(--space-xl) 0;
 }
+/* Thematic break as a short wavy pen line (rehypePenMarks). */
+.prose .pen-rule {
+  width: 8rem;
+  height: 0.7rem;
+  margin: var(--space-xl) auto;
+}
+.prose .pen-rule-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.prose :is(.pen-rule-line, .quote-bracket) path {
+  fill: none;
+  stroke: var(--color-sketch);
+  stroke-width: var(--sketch-stroke-thin);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* Footnotes / citations. GFM renders a <sup> reference in the text and a
    <section class="footnotes"> list at the foot of the post. Styled as
@@ -314,9 +414,10 @@ a:focus-visible {
    labels (like the post meta). font-size:0 hides GFM's own text without
    removing it from the accessibility tree; ::before supplies the label. */
 .prose .footnotes h2 {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0;
-  letter-spacing: var(--tracking-mono);
+  font-style: var(--label-style);
+  letter-spacing: var(--label-tracking);
   margin: 0 0 var(--space-s);
 }
 .prose .footnotes h2::before {

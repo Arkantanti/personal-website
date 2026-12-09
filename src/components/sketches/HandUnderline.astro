@@ -1,0 +1,41 @@
+---
+// Hand-drawn underline under a word (page titles): one pen swoosh rising
+// slightly to the right + a short flick back. Seeded by `seed`, so each
+// page gets its own, stable stroke. Wrap the text: <HandUnderline seed="blog">blog</HandUnderline>
+import { penSwoosh, seedOf } from '../../utils/sketch';
+
+interface Props {
+  seed?: string;
+}
+const { seed = 'title' } = Astro.props;
+const { main, flick } = penSwoosh(seedOf(seed));
+---
+
+<span class="hu"><slot /><svg class="hu-line" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path d={main} /><path class="hu-flick" d={flick} /></svg></span>
+
+<style>
+  .hu {
+    position: relative;
+    display: inline-block;
+  }
+  .hu-line {
+    position: absolute;
+    left: -3%;
+    width: 108%;
+    bottom: -0.28em;
+    height: 0.38em;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .hu-line path {
+    fill: none;
+    stroke: var(--color-sketch);
+    stroke-width: var(--underline-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .hu-line .hu-flick {
+    stroke-opacity: 0.6;
+  }
+</style>

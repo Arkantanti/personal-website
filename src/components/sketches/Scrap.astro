@@ -1,0 +1,65 @@
+---
+// A paper scrap like the Home tiles (wobbly double pen outline, surface
+// fill, soft shadow, a strip of tape on top), as a plain box for content.
+// Used for the /now archive.
+import { roughRect } from '../../utils/sketch';
+
+interface Props {
+  seed?: number;
+  tilt?: number; // multiplier of --scrap-tilt
+}
+const { seed = 11, tilt = 0.6 } = Astro.props;
+---
+
+<div class="sc" style={`--k:${tilt}`}>
+  <svg class="sc-paper" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d={roughRect(seed)} vector-effect="non-scaling-stroke" />
+    <path class="sc-pass2" d={roughRect(seed + 38)} vector-effect="non-scaling-stroke" />
+  </svg>
+  <span class="sc-tape" aria-hidden="true"></span>
+  <div class="sc-body"><slot /></div>
+</div>
+
+<style>
+  .sc {
+    position: relative;
+    padding: var(--space-m);
+    transform: rotate(calc(var(--scrap-tilt) * var(--k)));
+  }
+  .sc-paper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(var(--shadow-sm));
+  }
+  .sc-paper path {
+    fill: var(--color-surface);
+    stroke: var(--color-sketch);
+    stroke-width: var(--sketch-stroke-thin);
+    stroke-opacity: var(--scrap-outline-opacity);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sc-paper .sc-pass2 {
+    fill: none;
+    stroke-opacity: calc(var(--scrap-outline-opacity) * 0.5);
+  }
+  .sc-tape {
+    position: absolute;
+    z-index: 2;
+    top: calc(-1 * var(--space-xs));
+    left: 50%;
+    width: var(--space-3xl);
+    height: var(--space-m);
+    translate: -50% 0;
+    rotate: 4deg;
+    background: color-mix(in srgb, var(--color-sketch) var(--tape-strength), transparent);
+    clip-path: polygon(0 8%, 4% 0, 7% 12%, 93% 0, 97% 10%, 100% 0, 100% 92%, 96% 100%, 93% 88%, 7% 100%, 3% 90%, 0 100%);
+  }
+  .sc-body {
+    position: relative;
+    z-index: 1;
+  }
+</style>

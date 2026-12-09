@@ -1,8 +1,11 @@
 ---
 // Blog index — chronological, so it rides the timeline spine (signature
-// move ③): mono date rail left, titles right.
+// move ③): handwritten date rail left, titles right.
+// The spine itself is hand-drawn by the Spine script.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Spine from '../../components/sketches/Spine.astro';
+import HandUnderline from '../../components/sketches/HandUnderline.astro';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -14,21 +17,21 @@ const fmt = (d: Date) =>
 ---
 
 <Base title="Blog — Jakub Pieczonka" description="Writing by Jakub Pieczonka.">
-  <h1 class="page-title">blog</h1>
+  <h1 class="page-title"><HandUnderline seed="blog">blog</HandUnderline></h1>
 
   {
     posts.length === 0 ? (
       <p class="muted">First post lands soon.</p>
     ) : (
-      <div class="timeline">
+      <div class="timeline" data-spine="2">
         {posts.map((post) => (
           <article class="tl-entry">
             <div class="tl-rail">
-              <span class="tl-date mono-label">{fmt(post.data.date)}</span>
-              <span class="tl-node" aria-hidden="true" />
+              <span class="tl-date hand">{fmt(post.data.date)}</span>
+              <span class="tl-node" data-spine-node="open" aria-hidden="true" />
             </div>
             <div class="tl-body">
-              <span class="tl-date-inline mono-label">{fmt(post.data.date)}</span>
+              <span class="tl-date-inline hand">{fmt(post.data.date)}</span>
               <h2 class="tl-title">
                 <a href={`/blog/${post.id}/`}>{post.data.title}</a>
               </h2>
@@ -40,12 +43,13 @@ const fmt = (d: Date) =>
       </div>
     )
   }
+  <Spine />
 </Base>
 
 <style>
   .page-title {
     font-size: var(--step-4);
-    margin: var(--space-l) 0 var(--space-xl);
+    margin: var(--space-l) 0 var(--space-2xl);
   }
   .timeline {
     display: flex;
@@ -61,11 +65,19 @@ const fmt = (d: Date) =>
     position: relative;
     text-align: right;
     padding-right: var(--space-m);
-    border-right: 1px solid var(--color-border);
+  }
+
+  /* Dates are handwritten (Caveat), a little askew. */
+  .tl-date,
+  .tl-date-inline {
+    font-size: var(--step-1);
+    line-height: 1.2;
   }
   .tl-date {
     display: block;
-    padding-top: var(--space-3xs);
+    white-space: nowrap;
+    transform: rotate(var(--sketch-tilt));
+    transform-origin: right center;
   }
   .tl-node {
     position: absolute;

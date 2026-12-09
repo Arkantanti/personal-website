@@ -24,6 +24,7 @@ const date = post.data.date
     <div class="prose">
       <Content />
     </div>
+    <p class="post-sign"><span class="hand">— Kuba</span></p>
   </article>
 </Base>
 
@@ -42,5 +43,17 @@ const date = post.data.date
   }
   .post-meta {
     margin: 0 0 var(--space-2xl);
+  }
+  /* Handwritten sign-off closing every post. */
+  .post-sign {
+    max-width: var(--measure); /* same column as the prose (body-size ch) */
+    margin: var(--space-xl) 0 0;
+    text-align: right;
+  }
+  .post-sign .hand {
+    display: inline-block;
+    font-size: var(--step-2);
+    transform: rotate(var(--sketch-tilt));
+    transform-origin: right center;
   }
 </style>
