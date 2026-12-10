@@ -36,7 +36,7 @@ My days there usually involved studying for my bachelor's, pursuing AI Safety (t
 
 This question has been poking at me a lot. I've always had an open-minded approach to life. Explore, find things I like, exploit them. I have extremely good friends in Poland with whom I've had many adventures and share many good memories. I've made some good friends in the Netherlands as well. I _think_ I've been living a healthy life - avoiding social media, exercising, trying to fix things if I notice them not working.
 
-On top of that, I recently have been engaged with the rationalist community (through [ESPR](https://espr.camp/)), who introduced me to AI Safety. I have thus found a cause that I can work towards, that gives me intellectual stimuli and that keeps me determined and working towards something.
+On top of that, I recently have been engaged with the rationalist community (through [ESPR](https://espr.camp/)), who introduced me to AI Safety. I have thus found something meaningful to work towards, that gives me intellectual stimulus and that keeps me determined and trying to make a change.
 
 And so one of the biggest fears I had coming to Cambridge was whether I would really like it that much more there. I was a bit skeptical, to be honest. Could Cambridge really be that much better?
 
