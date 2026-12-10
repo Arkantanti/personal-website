@@ -737,3 +737,8 @@ owner sign-off: "okay phase over")
   down the list. It now measures with offsetLeft/offsetTop (transform-
   free, in the host's own coordinates), and the line's hand drift fades
   to zero near each node so it passes straight through every loop.
+- **Blog post links (owner, 2026-12-10):** blog frontmatter gains the same
+  optional `links: [{label, url}]` field as projects; rendered muted on the
+  date line at the top ("date · substack ↗"), gold on hover (first placed
+  under the body; owner moved it to the top same day). Unlike projects, the post title is NOT made
+  clickable. First use: EAGx post → "substack ↗".

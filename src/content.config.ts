@@ -10,6 +10,12 @@ const blog = defineCollection({
     description: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    // Elsewhere copies / related destinations (substack, slides…), shown as
+    // a quiet "label ↗ · label ↗" row under the post — same shape as
+    // project links.
+    links: z
+      .array(z.object({ label: z.string(), url: z.string() }))
+      .default([]),
     // Placeholder content renders with a visible "never ships" banner.
     placeholder: z.boolean().default(false),
   }),
