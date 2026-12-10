@@ -20,9 +20,9 @@ I liked it. I liked it quite a lot, in fact. Not a very profound way to describe
 
 > **From my journal:** The first couple of days after being back I felt like a fish out of water. This feeling that I should be someplace else.
 
-## Every day at Cambridge
+## The everyday of Cambridge
 
-My days there usually involved studying for my bachelor's, pursuing AI Safety (through debates, events and my [project](/projects/#spar-project)), and socializing. The latter two particularly came in different shapes and sizes. Hence, I will settle on painting a broader picture as an answer to this question rather than itemizing all activities.[^4]
+My days there usually involved studying for my bachelor's, pursuing AI Safety (through debates, events and my [project](/projects/#spar-project)), and socializing. The latter two particularly came in different shapes and sizes. Hence, I will settle on painting a broader picture here rather than itemizing all activities.[^4]
 
 - Doing new and old _activities_[^1]
 - Discussing new and old _things_[^2]
@@ -48,9 +48,9 @@ Being a fan of rationalizing the world, I'm doing my best to unravel this myster
 
 I do think this is an effect of being at Trinity, Cambridge, even though I am the one who chooses to invite friends for something, stand up from the couch and go out or simply stumbles into someone I know. Previously, during high school or my one year in the Netherlands, I never felt that to this extend. Maybe there would be one/two worth-remembering activities per week. Here it is seven+.
 
-**Secret no. 2:** Now why are these activities so amazing? This has largely been down to having access to things I hadn't dabbled in before. Call me uncultured, but before October I had never been to an [[astronomical] observatory](https://www.ast.cam.ac.uk/telescopes) or to an opera, had never seen a theatre play sung in ancient Greek, nor had I witnessed [100 fellows in robes bowing their hats](https://www.youtube.com/shorts/MT7zFS0rqKM). This is not the case anymore. I've done them as a consequence (direct or not, whatever) of _all of the forces_ acting on me while I was in Cambridge.
+**Secret no. 2:** Now why are these activities so amazing? This has largely been down to having access to things I hadn't dabbled in before. Call me uncultured, but before October I had never been to an [astronomical observatory](https://www.ast.cam.ac.uk/telescopes) or to an opera, had never seen a theatre play sung in ancient Greek, nor had I witnessed [100 fellows in robes bowing their hats](https://www.youtube.com/shorts/MT7zFS0rqKM). This is not the case anymore. I've done them as a consequence (direct or not, whatever) of _all of the forces_ acting on me while I was in Cambridge.
 
-**Secret no. 3:** Lastly, though it goes without saying, the main reason for the activities being amazing is the people who are there. I have found very good friends very quickly, and without such people none of the above would matter. It is also the case that being in the college environment amplifies this propensity to connect. I meet people in the accommodation corridors, the dining hall or common entertainment spaces (with the needlessly fancy name of Junior Combination Room). In fact, even if trying to be reclusive, I would stumble upon an engaging conversation or person (probably both) quickly.
+**Secret no. 3:** Lastly, though it goes without saying, the main reason for the activities being amazing is the people who are there. I have found very good friends very quickly, and without such people none of the above would matter. It is also the case that being in the college environment amplifies this propensity to connect. I meet people in the accommodation corridors, the dining hall or common entertainment spaces (which are known under the needlessly fancy name of Junior Combination Rooms). In fact, even if trying to be reclusive, I would stumble upon an engaging conversation or person (probably both) quickly.
 
 This is all just to say I'm quite happy to have ended up at Cambridge and I look forward to the remaining 8 terms :)
 
