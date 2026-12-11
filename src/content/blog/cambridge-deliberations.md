@@ -2,6 +2,9 @@
 title: Cambridge deliberations
 date: 12-10-2026
 description: Thoughts and feelings after two months in Cambridge.
+links:
+    - label: substack
+      url: https://jakubpieczonka.substack.com/p/cambridge-deliberations
 ---
 
 It is December 2026 and I just came back from my first ever 2 months at the University of Cambridge (bachelor's degree). My first ever Michaelmas term. It was quite a long journey that led me there, the biggest step having been applying even after enrolling at Delft, Netherlands. There were considerations that involved:
@@ -46,7 +49,7 @@ Being a fan of rationalizing the world, I'm doing my best to unravel this myster
 
 **Secret no. 1:** In retrospect, and having realized this during term time too, I always had something to do. This was of course not the default schedule of Cambridge - I was not forced to attend classes and study until 12am. It was rather that I had an urge to fill my time with _something_ because this _something_ would be very fun/interesting.
 
-I do think this is an effect of being at Trinity, Cambridge, even though I am the one who chooses to invite friends for something, stand up from the couch and go out or simply stumbles into someone I know. Previously, during high school or my one year in the Netherlands, I never felt that to this extend. Maybe there would be one/two worth-remembering activities per week. Here it is seven+.
+I do think this is an effect of being at Trinity, Cambridge, even though I am the one who chooses to invite friends for something, stand up from the couch and go out or simply stumbles into someone I know. Previously, during high school or my one year in the Netherlands, I never felt that to this extent. Maybe there would be one/two worth-remembering activities per week. Here it is seven+.
 
 **Secret no. 2:** Now why are these activities so amazing? This has largely been down to having access to things I hadn't dabbled in before. Call me uncultured, but before October I had never been to an [astronomical observatory](https://www.ast.cam.ac.uk/telescopes) or to an opera, had never seen a theatre play sung in ancient Greek, nor had I witnessed [100 fellows in robes bowing their hats](https://www.youtube.com/shorts/MT7zFS0rqKM). This is not the case anymore. I've done them as a consequence (direct or not, whatever) of _all of the forces_ acting on me while I was in Cambridge.
 
