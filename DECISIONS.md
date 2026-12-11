@@ -737,6 +737,38 @@ owner sign-off: "okay phase over")
   down the list. It now measures with offsetLeft/offsetTop (transform-
   free, in the host's own coordinates), and the line's hand drift fades
   to zero near each node so it passes straight through every loop.
+- **Background audition #2 (owner picked ideas 1–3 to try, 2026-12-10):**
+  built as switchable layers, default still 'blank'. ?bg= now takes a
+  comma list (data-bg is space-separated; CSS uses [data-bg~=…]).
+  - paper: page-length layer of short faint fibres + soft mottling (SVG
+    noise → alpha mask over --color-text; --paper-strength).
+  - coffee: two coffee-cup rings (utils/sketch.ts coffeeRing: band thick
+    on one side, faint wash, partial second ring, splashes) — top right
+    half off the page, lower left; --coffee-ink / --coffee-strength.
+  - folds: sheet folded in four then opened — soft vertical crease down
+    the middle, horizontal crease a third down, facet shading;
+    --fold-shadow / --fold-light / --fold-facet. All per-theme tokens.
+  - **VERDICT: none of the three (owner: "none of these look good").**
+    All three removed again (code reverted to the committed state);
+    background stays 'blank'.
+- **Background audition #3 (owner: pursue mug stains — thicker, with
+  volume, uneven; plus try crumpled paper):**
+  - coffee (CoffeeStain.astro + coffeeStain() in utils/sketch.ts): rim
+    wobbles (low harmonics, not a circle), dried edge band from hairline to
+    ~15 units thick with lumps, soft blurred body + crisp roughened outer
+    edge (SVG turbulence displacement), faint mottled wash that darkens
+    toward the rim, partial second ring, droplets + a drip. Two stains:
+    top right (half off the page) and lower left. --coffee-ink/-strength.
+  - crumple (CrumpledPaper.astro + crumple()): paper balled up and
+    smoothed out — an irregular triangle mesh (heavily jittered grid,
+    random diagonals): every facet its own faint shade, ~40% of the edges
+    drawn as faint creases. First tries (noise lighting → looked like
+    leather; long full-page creases → looked like shattered glass) dropped.
+    --crumple-light/-dark/-facet/-line per theme.
+  - ?bg= takes a comma list again (data-bg space-separated, [data-bg~=]).
+  - **VERDICT: rejected too (owner, 2026-12-11: "they didn't work").**
+    Both removed, including the comma-list ?bg= handling; background
+    stays 'blank'.
 - **Blog post links (owner, 2026-12-10):** blog frontmatter gains the same
   optional `links: [{label, url}]` field as projects; rendered muted on the
   date line at the top ("date · substack ↗"), gold on hover (first placed
