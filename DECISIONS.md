@@ -774,3 +774,36 @@ owner sign-off: "okay phase over")
   date line at the top ("date · substack ↗"), gold on hover (first placed
   under the body; owner moved it to the top same day). Unlike projects, the post title is NOT made
   clickable. First use: EAGx post → "substack ↗".
+- **Drawings flickered on tile hover — fixed (owner noticed on the book's
+  title, 2026-12-11).** Positions never changed. While a tile animates,
+  the browser lifts everything painted after it into separate layers, and
+  lettering there is anti-aliased differently. The drawings (and the last
+  intro paragraph's layer) were painted after the tiles. Now `.about` is
+  isolated and painted first, `.tiles` has z-index 1, and each tile is a
+  permanent layer (will-change). New Home drawings: keep them inside
+  `.about`, i.e. painted before the tiles.
+- **Phone pass + arrow tips (owner, 2026-12-11; phones are probably what
+  most people open the site on).**
+  - Arrow tips: all script-drawn arrows go through one `pen()` helper; the
+    head follows the last 9px of drawn line, not the curve's mathematical
+    end tangent (they differ on short bent arrows → tips looked twisted).
+  - Home ≤40rem: photo and "This is / Kuba (me)" side by side, arrow under
+    the words; tighter gaps around the knot, the cards and the tiles.
+  - Flow-layout arrows (<85rem): a link that opens its line sends its
+    arrow out through the left page gutter instead of across the text;
+    the book/poster cards take the same left-to-right order as their
+    links, so their arrows never cross.
+  - Inner pages ≤40rem: header is two rows (name + theme button, then the
+    links with taller tap targets); project status label gets air under
+    the title.
+  - **Arrows never run through words (owner, same day).** Below 85rem an
+    arrow with text in its way goes round it: along the gap between two
+    lines to the nearer side, through the page gutter, then swings in to
+    its drawing (left card round the left, right card round the right).
+    Safety net at every width: `pen()` lifts the stroke over each line of
+    text and resumes in the gap after it (`wordBands()`), for cases where
+    going round would be too long (> 14rem along the line).
+- **The book and the poster are links after all (owner, 2026-12-11;
+  reverses 2026-12-10):** book → goodreads, poster → letterboxd, at every
+  width, new tab, no hover effect. URLs live once, as constants in
+  index.astro.

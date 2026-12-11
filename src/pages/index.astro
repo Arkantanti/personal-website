@@ -12,6 +12,10 @@ import AiSafetyKnot from '../components/sketches/AiSafetyKnot.astro';
 import GoodreadsMark from '../components/sketches/GoodreadsMark.astro';
 import BookCover from '../components/sketches/BookCover.astro';
 
+// Linked twice each: from the sentence and from its drawing.
+const GOODREADS = 'https://www.goodreads.com/user/show/155463456-kuba-pieczonka';
+const LETTERBOXD = 'https://letterboxd.com/Arkantanti/';
+
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
@@ -82,7 +86,7 @@ const tiles = [
         <path class="sketch" d="M96 14 C80 3, 60 5, 46 17 S20 37, 7 30" />
         <path class="sketch" d="M15 39 L7 30 L18 28" />
       </svg>
-      <p class="hello-hand hand">This is Kuba <span class="hello-me">(me)</span></p>
+      <p class="hello-hand hand">This is <span class="hello-name">Kuba <span class="hello-me">(me)</span></span></p>
     </div>
   </section>
 
@@ -111,19 +115,23 @@ const tiles = [
       Currently, I'm a first year undergraduate at University of Cambridge.
     </p>
     <p class="about-bio">
-      When I'm taking a break from science I'm probably <a href="https://www.goodreads.com/user/show/155463456-kuba-pieczonka" data-note="goodreads" data-note-sketch data-note-at="below" data-note-hang="left" target="_blank" rel="noopener noreferrer">reading books</a>, playing games,
-      or <a href="https://letterboxd.com/Arkantanti/" data-note="letterboxd" data-note-at="below" data-note-dx="20" data-note-hang="right" data-note-lift target="_blank" rel="noopener noreferrer">watching movies</a> — plus a few other hobbies that won't fit in this paragraph.
+      When I'm taking a break from science I'm probably <a href={GOODREADS} data-note="goodreads" data-note-sketch data-note-at="below" data-note-hang="left" target="_blank" rel="noopener noreferrer">reading books</a>, playing games,
+      or <a href={LETTERBOXD} data-note="letterboxd" data-note-at="below" data-note-dx="20" data-note-hang="right" data-note-lift target="_blank" rel="noopener noreferrer">watching movies</a> — plus a few other hobbies that won't fit in this paragraph.
     </p>
     <!-- Doodles that belong to a margin note: placed by the script right
          next to the note named in data-doodle-for (hidden when notes are). -->
     <div class="doodle-row">
       <figure class="doodle" data-doodle-for="goodreads">
-        <div class="flow-label" data-flow-for="goodreads" data-flow-fill="goodreads" aria-hidden="true"></div>
-        <BookCover />
+        <a class="doodle-link" href={GOODREADS} aria-label="My Goodreads profile" target="_blank" rel="noopener noreferrer">
+          <div class="flow-label" data-flow-for="goodreads" data-flow-fill="goodreads" aria-hidden="true"></div>
+          <BookCover />
+        </a>
       </figure>
       <figure class="doodle" data-doodle-for="letterboxd">
-        <div class="flow-label hand" data-flow-for="letterboxd" data-flow-fill="letterboxd" data-flow-text="letterboxd" aria-hidden="true"></div>
-        <LifeIsBeautiful />
+        <a class="doodle-link" href={LETTERBOXD} aria-label="My Letterboxd profile" target="_blank" rel="noopener noreferrer">
+          <div class="flow-label hand" data-flow-for="letterboxd" data-flow-fill="letterboxd" data-flow-text="letterboxd" aria-hidden="true"></div>
+          <LifeIsBeautiful />
+        </a>
       </figure>
     </div>
     <!-- Hand-drawn icons for margin notes: the script prepends the one whose
@@ -197,14 +205,56 @@ const tiles = [
   // KEEP IN SYNC with the 85rem media queries in the styles below.
   const WIDE = window.matchMedia('(min-width: 85rem)');
 
-  /** One hand-drawn arrow (cubic + arrowhead along its final tangent). */
-  function pen(svg: SVGSVGElement, sx: number, sy: number, c1x: number, c1y: number, c2x: number, c2y: number, tx: number, ty: number) {
-    const ang = Math.atan2(ty - c2y, tx - c2x);
-    const head = (da: number, len: number) => `${tx - Math.cos(ang + da) * len} ${ty - Math.sin(ang + da) * len}`;
+  /** One hand-drawn arrow through one or more cubic segments
+   *  [c1x, c1y, c2x, c2y, x, y]. The head follows the stretch of line it
+   *  actually sits on (its own length back from the tip), not the curve's
+   *  mathematical end tangent: on short, bent arrows those two differ and
+   *  the tip looked twisted off its line. */
+  function pen(svg: SVGSVGElement, sx: number, sy: number, ...segs: [number, number, number, number, number, number][]) {
     const path = document.createElementNS(SVG, 'path');
     path.setAttribute('class', 'sketch mn-arrow');
-    path.setAttribute('d', `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty} M ${head(0.5, 9)} L ${tx} ${ty} L ${head(-0.45, 8)}`);
+    const line = `M ${sx} ${sy} ` + segs.map(([a, b, c, d, x, y]) => `C ${a} ${b}, ${c} ${d}, ${x} ${y}`).join(' ');
+    path.setAttribute('d', line);
     svg.append(path);
+    const total = path.getTotalLength();
+    const words = wordBands(svg);
+    const tip = path.getPointAtLength(total);
+    const back = path.getPointAtLength(Math.max(0, total - 9));
+    const ang = Math.atan2(tip.y - back.y, tip.x - back.x);
+    const arm = (da: number, len: number) => `${tip.x - Math.cos(ang + da) * len} ${tip.y - Math.sin(ang + da) * len}`;
+    // Lift the pen over words: the stroke stops before a line of text and
+    // picks up again in the gap after it, so it never runs through letters.
+    let drawn = line;
+    const over = (q: DOMPoint) => words.some((b) => q.x > b.l && q.x < b.r && q.y > b.t && q.y < b.b);
+    const pts: DOMPoint[] = [];
+    for (let l = 0; l < total; l += 1.5) pts.push(path.getPointAtLength(l));
+    pts.push(tip);
+    if (pts.some(over)) {
+      drawn = '';
+      let down = false;
+      pts.forEach((q) => {
+        if (over(q)) return void (down = false);
+        drawn += `${down ? 'L' : 'M'} ${q.x.toFixed(1)} ${q.y.toFixed(1)} `;
+        down = true;
+      });
+    }
+    path.setAttribute('d', `${drawn} M ${arm(0.48, 9)} L ${tip.x} ${tip.y} L ${arm(-0.48, 8.5)}`);
+  }
+
+  /** Where the intro's words are: one band per line of text (letters only,
+   *  not the gaps between lines), in the arrow layer's coordinates. */
+  function wordBands(svg: SVGSVGElement) {
+    const section = svg.parentElement!;
+    const box = section.getBoundingClientRect();
+    return [...section.querySelectorAll<HTMLElement>('.about-bio')].flatMap((p) => {
+      const em = parseFloat(getComputedStyle(p).fontSize);
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      return [...range.getClientRects()].map((r) => {
+        const mid = (r.top + r.bottom) / 2 - box.top;
+        return { l: r.left - box.left - 3, r: r.right - box.left + 3, t: mid - 0.46 * em, b: mid + 0.5 * em };
+      });
+    });
   }
 
   /** Flow layout: fill the in-text slots from the note templates (once)
@@ -233,6 +283,18 @@ const tiles = [
       const cx = (lr.left + lr.right) / 2 - box.left;
       knot.style.paddingLeft = `${Math.max(0, Math.min(cx - w / 2, box.width - w))}px`;
     }
+    // Cards under the text stand in the same left-to-right order as their
+    // links, so the two arrows don't cross.
+    const cards = links.flatMap((a) => {
+      const card = section.querySelector<HTMLElement>(`.doodle[data-doodle-for="${a.dataset.note}"]`);
+      if (!card) return [];
+      const rs = a.getClientRects();
+      const r = rs[rs.length - 1];
+      return [{ card, cx: (r.left + r.right) / 2 }];
+    });
+    cards.sort((p, q) => p.cx - q.cx);
+    cards.forEach(({ card }, k) => (card.style.order = String(k)));
+
     links.forEach((a, i) => {
       const target = section.querySelector<HTMLElement>(`[data-flow-for="${a.dataset.note}"]`);
       if (!target || !target.offsetParent) return;
@@ -241,16 +303,81 @@ const tiles = [
       const rects = a.getClientRects();
       const above = t.bottom <= rects[0].top;
       const r = above ? rects[0] : rects[rects.length - 1];
-      const sx = (r.left + r.right) / 2 - box.left;
+      const v = above ? -1 : 1;
+      const linkL = r.left - box.left;
+      const linkR = r.right - box.left;
+      const tL = t.left - box.left;
+      const tT = t.top - box.top;
+      const p = a.closest('p')!.getBoundingClientRect();
+      // Text lines between the link and its drawing?
+      const textEdge = (above ? p.top : p.bottom) - box.top;
+      const blocked = (above ? r.top - p.top : p.bottom - r.bottom) > r.height * 0.6;
+
+      if (blocked) {
+        // Go round the text, not through it: out to the nearer side (along
+        // the gap between two lines if other words are in the way), down or
+        // up the page gutter, then swing in to the drawing.
+        const mid = (r.top + r.bottom) / 2 - box.top;
+        const lh = parseFloat(getComputedStyle(a.closest('p')!).lineHeight);
+        const ways = [-1, 1].map((side) => {
+          const gx = side < 0 ? -0.7 * rem : box.width + 0.7 * rem;
+          const run = side < 0 ? linkL : box.width - linkR;
+          const tx = tL + t.width * (above ? 0.5 + side * 0.05 : 0.5 + side * 0.2);
+          // Two cards side by side: the left one is reached round the left,
+          // the right one round the right, so the lines never share a gutter.
+          const own = above || cards.length < 2 ? 0 : (cards[0].card.contains(target) ? -1 : 1) === side ? 0 : 1000;
+          return { side, gx, run, tx, cost: run + Math.abs(gx - tx) + own };
+        });
+        const way = ways.filter((w) => w.run < 14 * rem).sort((p1, p2) => p1.cost - p2.cost)[0];
+        if (way) {
+          const { side, gx, tx } = way;
+          const ty = above ? tT + t.height : tT - 0.2 * rem;
+          const edge = side < 0 ? linkL : linkR;
+          // Words between the link and the edge on its own line?
+          const open = side < 0 ? linkL < 0.5 * rem : box.width - linkR < 2.2 * rem;
+          const gapY = mid + v * lh * 0.5;
+          // Start the final swing a little before the text ends: one round
+          // sweep, not a squared-off corner.
+          const ey = textEdge - v * 0.5 * rem;
+          const dy = ty - ey;
+          const dx = tx - gx;
+          const swing: [number, number, number, number, number, number] = [gx, ey + dy * 0.75, tx - dx * 0.3, ey + dy * 0.45, tx, ty];
+          if (open) {
+            pen(
+              svg, edge + side * 0.2 * rem, mid,
+              [gx - side * 2, mid, gx + side, mid + v * 0.5 * rem, gx, mid + (ey - mid) * 0.5],
+              [gx - side, mid + (ey - mid) * 0.75, gx + side, ey - v * 0.3 * rem, gx, ey],
+              swing
+            );
+          } else {
+            const sx = edge - side * 1.4 * rem;
+            const bx = gx - side * 1.3 * rem; // where the run turns the corner
+            const y1 = gapY + v * 1.1 * rem;
+            pen(
+              svg, sx, gapY - v * 2,
+              [sx + side * 0.5 * rem, gapY + v * 1.5, bx - side * Math.abs(bx - sx) * 0.4, gapY - v, bx, gapY],
+              [gx - side * 0.5 * rem, gapY + v * 0.5, gx, gapY + v * 0.4 * rem, gx, y1],
+              [gx - side, y1 + (ey - y1) * 0.4, gx + side, y1 + (ey - y1) * 0.7, gx, ey],
+              swing
+            );
+          }
+          return;
+        }
+      }
+
+      // Otherwise straight from the link, starting as near the drawing as
+      // the link allows (behind any text in between).
+      const aim = Math.min(Math.max((linkL + linkR) / 2, tL + t.width * 0.3), tL + t.width * 0.7);
+      const pad = Math.min(0.15 * r.width, 1 * rem);
+      const sx = Math.min(Math.max(aim, linkL + pad), linkR - pad);
       const sy = above ? r.top - box.top - 2 : r.bottom - box.top + 3;
-      // Aim at the drawing, as close to straight as its middle half allows.
-      const tx = Math.min(Math.max(sx, t.left - box.left + t.width * 0.3), t.right - box.left - t.width * 0.3);
       // Up into the drawing's middle (like the wide layout), or down onto a
       // label's top edge.
-      const ty = above ? t.top - box.top + t.height * 0.8 : t.top - box.top - 0.3 * rem;
+      const ty = above ? tT + t.height * 0.8 : tT - 0.3 * rem;
+      const dx = aim - sx;
       const dy = ty - sy;
       const bow = (0.3 + rnd(i, 6) * 0.5) * rem * (i % 2 ? -1 : 1); // slight, alternating
-      pen(svg, sx, sy, sx + bow, sy + dy * 0.4, tx + bow, ty - dy * 0.35, tx, ty);
+      pen(svg, sx, sy, [sx + bow + dx * 0.1, sy + dy * 0.4, aim + bow * 0.6 - dx * 0.25, ty - dy * 0.4, aim, ty]);
     });
   }
 
@@ -490,18 +617,7 @@ const tiles = [
         c2y = ty - v * dy * 0.4;
       }
 
-      // Arrowhead follows the final tangent (c2 → tip).
-      const ang = Math.atan2(ty - c2y, tx - c2x);
-      const head = (da: number, len: number) =>
-        `${tx - Math.cos(ang + da) * len} ${ty - Math.sin(ang + da) * len}`;
-      const path = document.createElementNS(SVG, 'path');
-      path.setAttribute('class', 'sketch mn-arrow');
-      path.setAttribute(
-        'd',
-        `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}` +
-          ` M ${head(0.5, 9)} L ${tx} ${ty} L ${head(-0.45, 8)}`
-      );
-      svg.append(path);
+      pen(svg, sx, sy, [c1x, c1y, c2x, c2y, tx, ty]);
     });
   }
 
@@ -624,6 +740,11 @@ const tiles = [
   }
   .about {
     position: relative;
+    /* Own stacking context, painted BEFORE the tiles (see .tiles): while a
+       tile animates, the browser lifts everything painted after it into
+       separate layers, and lettering there switches anti-aliasing — the
+       drawings' text visibly flickered on every tile hover. */
+    isolation: isolate;
     margin-bottom: var(--space-3xl);
   }
   /* Doodles: small line drawings next to a margin note (script-placed). */
@@ -690,6 +811,10 @@ const tiles = [
   @media (max-width: 40rem) {
     .doodle-row {
       gap: var(--space-l);
+      margin-top: var(--space-l);
+    }
+    .about {
+      margin-bottom: var(--space-2xl);
     }
   }
   /* Tablet/laptop: the hello row has empty room on its right, so the knot
@@ -701,6 +826,12 @@ const tiles = [
   }
   .doodle.is-placed {
     display: block;
+  }
+  /* The whole drawing (label included) is the link. Deliberately no hover
+     effect (owner). */
+  .doodle-link {
+    display: block;
+    text-decoration: none;
   }
   /* Margin-note layer (built by script). Lives outside the text column,
      in the right page margin; never intercepts clicks. */
@@ -776,6 +907,8 @@ const tiles = [
      span, tilt (--k × --scrap-tilt) and nudge (--dx/--dy), so the board
      reads as pinned paper, not a bento. Narrower: simpler flows below. */
   .tiles {
+    position: relative;
+    z-index: 1; /* after the intro + its drawings, so hovers can't touch them */
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--space-m);
@@ -796,6 +929,8 @@ const tiles = [
     text-decoration: none;
     transform: translate(var(--dx), var(--dy)) rotate(calc(var(--scrap-tilt) * var(--k)));
     transition: transform var(--dur-base) var(--ease-out);
+    /* Always its own layer: lettering keeps one look at rest and on hover. */
+    will-change: transform;
   }
   .t-projects { grid-column: 1 / span 7; --k: -0.6; }
   .t-now      { grid-column: 8 / span 5; --k: 1; --dy: var(--space-m); }
@@ -927,18 +1062,29 @@ const tiles = [
       transform: rotate(calc(var(--scrap-tilt) * var(--k) * 0.5));
     }
     .t-now, .t-blog, .t-resume, .t-contact { grid-column: auto; --dy: 0px; }
+    /* Photo and note side by side: the note in two lines, its arrow
+       curling back to the photo underneath. */
     .hello {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-2xs);
+      flex-wrap: nowrap;
+      gap: var(--space-s);
+      margin-top: var(--space-s);
+      margin-bottom: var(--space-xl);
+    }
+    .hello-note {
+      grid-template-columns: auto;
+      grid-template-areas:
+        'hand'
+        'arrow';
+      justify-items: start;
+      row-gap: var(--space-2xs);
+    }
+    .hello-name {
+      display: block;
+      white-space: nowrap;
     }
     .hello-arrow {
       width: var(--space-2xl);
-      margin: 0 0 0 var(--space-m);
-      transform: rotate(90deg);
-    }
-    .hello-hand {
-      font-size: var(--step-3);
+      margin: 0;
     }
   }
 </style>

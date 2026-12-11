@@ -94,4 +94,31 @@ const isCurrent = (href: string) => current.startsWith(href) && href !== '/resum
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
   }
+  /* Phones: two tidy rows — name + theme button, then the links with
+     roomier tap targets — instead of the button wrapping onto a third. */
+  @media (max-width: 40rem) {
+    .site-nav {
+      position: relative;
+      row-gap: var(--space-2xs);
+    }
+    .nav-name {
+      padding-block: var(--space-3xs);
+    }
+    .nav-links {
+      width: 100%;
+      column-gap: var(--space-s);
+    }
+    .nav-link {
+      padding-block: var(--space-2xs);
+    }
+    .nav-loop {
+      inset-block: 0;
+      height: 100%;
+    }
+    .nav-links :global(.theme-toggle) {
+      position: absolute;
+      top: var(--space-m);
+      right: var(--space-m);
+    }
+  }
 </style>
